@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kuiliu.springdemo.mapper.UserMapper">
+
+
+    <resultMap id="userWithDepartment" type="User">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="age" column = "age" />
+
+        <association property="department"
+                     fetchType="lazy"
+                     javaType="Department"
+                     column="department_id"
+                     select="findDepartmentById" />
+    </resultMap>
+
+    <select id="findById" resultType="User">
+        SELECT id, name,age
+        FROM users
+        WHERE id = #{id}
+    </select>
+
+    <select id="getUserWithDepartment" resultMap="userWithDepartment">
+        SELECT id, name,age,department_id
+        FROM users
+        WHERE id = #{id}
+    </select>
+
+    <!--this select has no according method from interface, it's only for assocation select atribute in resultMap -->
+    <select id="findDepartmentById"
+            resultType="com.kuiliu.springdemo.entity.Department">
+        SELECT department_id, department_name
+        FROM department
+        WHERE department_id = #{id}
+    </select>
+
+    <select id="findByName" resultType="User">
+        SELECT *
+        FROM users
+        WHERE name LIKE CONCAT('%',#{name},'%')
+    </select>
+
+    <select id="searchUsers" resultType="User">
+        SELECT *
+        FROM users
+        WHERE
+            <if test="id !=null">
+                id = #{id}
+            </if>
+            <if test="name !=null">
+                AND name LIKE CONCAT('%',#{name},'%')
+            </if>
+            <if test="age !=null">
+                AND age = #{age}
+            </if>
+    </select>
+
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (name,age)
+        VALUES (#{name},#{age})
+    </insert>
+
+    <update id="update">
+        UPDATE users
+        SET name = #{name},age = #{age}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM users WHERE id = #{id}
+    </delete>
+</mapper>

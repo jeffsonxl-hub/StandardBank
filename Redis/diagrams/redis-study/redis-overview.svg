@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1400" viewBox="0 0 1840 1400">
+<rect width="1840" height="1400" fill="#f6f5f1"/>
+<style>text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif} .topic{font-size:16px;fill:#344354}.branch{font-size:20px;font-weight:700}.muted{fill:#667384;font-size:16px}</style>
+<text x="65" y="66" fill="#293649" font-size="31" font-weight="700">Redis 学习地图</text>
+<text x="65" y="98" class="muted">19 份笔记 · 8 条主线 · 概念 → 操作 → 机制 → 边界 → 实验</text>
+<text x="1775" y="66" text-anchor="end" class="muted">学习总览 / 2026.11.25</text>
+<rect x="780" y="674" width="280" height="90" rx="22" fill="#22364a"/>
+<text x="920" y="714" text-anchor="middle" fill="white" font-size="25" font-weight="700">Redis</text>
+<text x="920" y="743" text-anchor="middle" fill="#d3dfe8" font-size="16">从基础到工程实践</text>
+<path d="M 780 719 C 768 719 765 275 750 275" fill="none" stroke="#2563a6" stroke-width="3" opacity=".65"/>
+<rect x="470" y="243" width="280" height="64" rx="13" fill="white" stroke="#2563a6" stroke-width="2"/>
+<text x="487" y="282" class="branch" fill="#2563a6">01 数据模型与命令</text>
+<path d="M 470 275 C 442.5 275 442.5 180 415 180" fill="none" stroke="#2563a6" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="165" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="186" class="topic">String · 字节与计数</text>
+<path d="M 470 275 C 442.5 275 442.5 218 415 218" fill="none" stroke="#2563a6" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="203" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="224" class="topic">List · 队列与栈</text>
+<path d="M 470 275 C 442.5 275 442.5 256 415 256" fill="none" stroke="#2563a6" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="241" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="262" class="topic">Set · 去重与集合运算</text>
+<path d="M 470 275 C 442.5 275 442.5 294 415 294" fill="none" stroke="#2563a6" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="279" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="300" class="topic">Sorted Set · 分数排序</text>
+<path d="M 470 275 C 442.5 275 442.5 332 415 332" fill="none" stroke="#2563a6" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="317" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="338" class="topic">Hash · 扁平对象</text>
+<path d="M 470 275 C 442.5 275 442.5 370 415 370" fill="none" stroke="#2563a6" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="355" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="376" class="topic">通用规则与扫描</text>
+<path d="M 780 719 C 768 719 765 575 750 575" fill="none" stroke="#1c7b79" stroke-width="3" opacity=".65"/>
+<rect x="470" y="543" width="280" height="64" rx="13" fill="white" stroke="#1c7b79" stroke-width="2"/>
+<text x="487" y="582" class="branch" fill="#1c7b79">02 消息与原子执行</text>
+<path d="M 470 575 C 442.5 575 442.5 499 415 499" fill="none" stroke="#1c7b79" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="484" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="505" class="topic">Pub/Sub · 在线广播</text>
+<path d="M 470 575 C 442.5 575 442.5 537 415 537" fill="none" stroke="#1c7b79" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="522" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="543" class="topic">Stream · 可保留的消息日志</text>
+<path d="M 470 575 C 442.5 575 442.5 575 415 575" fill="none" stroke="#1c7b79" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="560" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="581" class="topic">MULTI / EXEC · 命令队列</text>
+<path d="M 470 575 C 442.5 575 442.5 613 415 613" fill="none" stroke="#1c7b79" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="598" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="619" class="topic">WATCH · 乐观并发控制</text>
+<path d="M 470 575 C 442.5 575 442.5 651 415 651" fill="none" stroke="#1c7b79" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="636" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="657" class="topic">单命令 / Pipeline / Lua 选型</text>
+<path d="M 780 719 C 768 719 765 875 750 875" fill="none" stroke="#7452a0" stroke-width="3" opacity=".65"/>
+<rect x="470" y="843" width="280" height="64" rx="13" fill="white" stroke="#7452a0" stroke-width="2"/>
+<text x="487" y="882" class="branch" fill="#7452a0">03 持久化与恢复</text>
+<path d="M 470 875 C 442.5 875 442.5 818 415 818" fill="none" stroke="#7452a0" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="803" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="824" class="topic">RDB · 时点快照</text>
+<path d="M 470 875 C 442.5 875 442.5 856 415 856" fill="none" stroke="#7452a0" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="841" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="862" class="topic">AOF · 写入日志</text>
+<path d="M 470 875 C 442.5 875 442.5 894 415 894" fill="none" stroke="#7452a0" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="879" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="900" class="topic">组合开启与混合持久化</text>
+<path d="M 470 875 C 442.5 875 442.5 932 415 932" fill="none" stroke="#7452a0" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="917" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="938" class="topic">备份与恢复验证</text>
+<path d="M 780 719 C 768 719 765 1175 750 1175" fill="none" stroke="#ba6c26" stroke-width="3" opacity=".65"/>
+<rect x="470" y="1143" width="280" height="64" rx="13" fill="white" stroke="#ba6c26" stroke-width="2"/>
+<text x="487" y="1182" class="branch" fill="#ba6c26">04 复制、高可用与分片</text>
+<path d="M 470 1175 C 442.5 1175 442.5 1099 415 1099" fill="none" stroke="#ba6c26" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="1084" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="1105" class="topic">主从复制 · 相同数据副本</text>
+<path d="M 470 1175 C 442.5 1175 442.5 1137 415 1137" fill="none" stroke="#ba6c26" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="1122" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="1143" class="topic">读写分离 · 请求路由</text>
+<path d="M 470 1175 C 442.5 1175 442.5 1175 415 1175" fill="none" stroke="#ba6c26" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="1160" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="1181" class="topic">Sentinel · 自动切换</text>
+<path d="M 470 1175 C 442.5 1175 442.5 1213 415 1213" fill="none" stroke="#ba6c26" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="1198" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="1219" class="topic">Cluster · 不同数据分片</text>
+<path d="M 470 1175 C 442.5 1175 442.5 1251 415 1251" fill="none" stroke="#ba6c26" stroke-width="1.4" opacity=".55"/>
+<rect x="65" y="1236" width="350" height="30" rx="6" fill="#ffffff"/>
+<text x="77" y="1257" class="topic">本地多实例实验</text>
+<path d="M 1060 719 C 1072 719 1075 275 1090 275" fill="none" stroke="#bd4760" stroke-width="3" opacity=".65"/>
+<rect x="1090" y="243" width="280" height="64" rx="13" fill="white" stroke="#bd4760" stroke-width="2"/>
+<text x="1107" y="282" class="branch" fill="#bd4760">05 Java 客户端与分布式锁</text>
+<path d="M 1370 275 C 1380.0 275 1380.0 199 1390 199" fill="none" stroke="#bd4760" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="184" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="205" class="topic">客户端与 Spring 集成</text>
+<path d="M 1370 275 C 1380.0 275 1380.0 237 1390 237" fill="none" stroke="#bd4760" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="222" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="243" class="topic">锁的原理与所有权</text>
+<path d="M 1370 275 C 1380.0 275 1380.0 275 1390 275" fill="none" stroke="#bd4760" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="260" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="281" class="topic">等待、租期与看门狗</text>
+<path d="M 1370 275 C 1380.0 275 1380.0 313 1390 313" fill="none" stroke="#bd4760" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="298" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="319" class="topic">锁包住事务提交</text>
+<path d="M 1370 275 C 1380.0 275 1380.0 351 1390 351" fill="none" stroke="#bd4760" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="336" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="357" class="topic">可靠性与数据库兜底</text>
+<path d="M 1060 719 C 1072 719 1075 575 1090 575" fill="none" stroke="#4e7d38" stroke-width="3" opacity=".65"/>
+<rect x="1090" y="543" width="280" height="64" rx="13" fill="white" stroke="#4e7d38" stroke-width="2"/>
+<text x="1107" y="582" class="branch" fill="#4e7d38">06 缓存设计与 Bloom Filter</text>
+<path d="M 1370 575 C 1380.0 575 1380.0 499 1390 499" fill="none" stroke="#4e7d38" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="484" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="505" class="topic">Cache Aside 与一致性</text>
+<path d="M 1370 575 C 1380.0 575 1380.0 537 1390 537" fill="none" stroke="#4e7d38" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="522" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="543" class="topic">三类缓存故障</text>
+<path d="M 1370 575 C 1380.0 575 1380.0 575 1390 575" fill="none" stroke="#4e7d38" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="560" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="581" class="topic">Bloom 原理与判断</text>
+<path d="M 1370 575 C 1380.0 575 1380.0 613 1390 613" fill="none" stroke="#4e7d38" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="598" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="619" class="topic">Redisson RBloomFilter</text>
+<path d="M 1370 575 C 1380.0 575 1380.0 651 1390 651" fill="none" stroke="#4e7d38" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="636" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="657" class="topic">Bloom 数据生命周期</text>
+<path d="M 1060 719 C 1072 719 1075 875 1090 875" fill="none" stroke="#5661ab" stroke-width="3" opacity=".65"/>
+<rect x="1090" y="843" width="280" height="64" rx="13" fill="white" stroke="#5661ab" stroke-width="2"/>
+<text x="1107" y="882" class="branch" fill="#5661ab">07 热点缓存实验闭环</text>
+<path d="M 1370 875 C 1380.0 875 1380.0 799 1390 799" fill="none" stroke="#5661ab" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="784" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="805" class="topic">环境与读链路</text>
+<path d="M 1370 875 C 1380.0 875 1380.0 837 1390 837" fill="none" stroke="#5661ab" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="822" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="843" class="topic">令牌与原子发布</text>
+<path d="M 1370 875 C 1380.0 875 1380.0 875 1390 875" fill="none" stroke="#5661ab" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="860" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="881" class="topic">Outbox · 可靠失效任务</text>
+<path d="M 1370 875 C 1380.0 875 1380.0 913 1390 913" fill="none" stroke="#5661ab" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="898" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="919" class="topic">旧查询为什么不能回填</text>
+<path d="M 1370 875 C 1380.0 875 1380.0 951 1390 951" fill="none" stroke="#5661ab" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="936" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="957" class="topic">演练、日志与历史问题</text>
+<path d="M 1060 719 C 1072 719 1075 1175 1090 1175" fill="none" stroke="#9a7042" stroke-width="3" opacity=".65"/>
+<rect x="1090" y="1143" width="280" height="64" rx="13" fill="white" stroke="#9a7042" stroke-width="2"/>
+<text x="1107" y="1182" class="branch" fill="#9a7042">08 银行应用与运维取舍</text>
+<path d="M 1370 1175 C 1380.0 1175 1380.0 1118 1390 1118" fill="none" stroke="#9a7042" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="1103" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="1124" class="topic">业务场景与边界</text>
+<path d="M 1370 1175 C 1380.0 1175 1380.0 1156 1390 1156" fill="none" stroke="#9a7042" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="1141" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="1162" class="topic">用途隔离与内存策略</text>
+<path d="M 1370 1175 C 1380.0 1175 1380.0 1194 1390 1194" fill="none" stroke="#9a7042" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="1179" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="1200" class="topic">高可用与持久化目标</text>
+<path d="M 1370 1175 C 1380.0 1175 1380.0 1232 1390 1232" fill="none" stroke="#9a7042" stroke-width="1.4" opacity=".55"/>
+<rect x="1390" y="1217" width="385" height="30" rx="6" fill="#ffffff"/>
+<text x="1402" y="1238" class="topic">安全、监控与故障预案</text>
+<line x1="65" y1="1300" x2="1775" y2="1300" stroke="#d4d8da"/>
+<text x="65" y="1337" class="muted">完整交互版：155 个知识节点 · 逐层展开 · 命令搜索 · 原文回溯</text>
+<text x="65" y="1368" class="muted">记忆边界：复制 ≠ 分片；原子执行 ≠ 回滚；加锁 ≠ 幂等；缓存 ≠ 核心账务事实。</text>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "scope": "Historical Chrome run before the blank-map changes. Current non-browser checks are in startup-verification.json; current Chrome rendering is not verified.",
+  "documents": 19,
+  "nodes": 155,
+  "initialVisible": 9,
+  "fullTreeCoverage": true,
+  "overlaps": 0,
+  "search": true,
+  "sourceSnapshots": true,
+  "svgExport": true,
+  "mobileOverflow": false,
+  "remoteRequests": 0,
+  "pageErrors": 0
+}

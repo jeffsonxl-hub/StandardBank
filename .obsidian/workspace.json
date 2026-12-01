@@ -1,0 +1,240 @@
+{
+  "main": {
+    "id": "24ab19e01b38c647",
+    "type": "split",
+    "children": [
+      {
+        "id": "709e6807d5d57b9d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a294f0987b11f872",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Java Core/Thread.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Thread"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "6ace01eed5b734bd",
+    "type": "split",
+    "children": [
+      {
+        "id": "a80e8c1edc1af9b2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2993b8bff6cc8094",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "138ad99f7dea041d",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "62d7b1b3f88cd73c",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 455.5
+  },
+  "right": {
+    "id": "1039a46fab3f77b0",
+    "type": "split",
+    "children": [
+      {
+        "id": "9b7b66cef300bb04",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "67f48f31b6d7a409",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Redis/14. 设计热点查询缓存方案.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "f0b05e8d44d92035",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Redis/14. 设计热点查询缓存方案.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "b514388341b9744d",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "b1a1c9257ebcce4c",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "351d0e236bfd0a14",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Redis/14. 设计热点查询缓存方案.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "2993b8bff6cc8094",
+  "lastOpenFiles": [
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day4/MyThread.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day4/MyRunnable.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day4/VisibilityExample.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day4",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/SemaphoreTest.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/CyclicBarrierTest.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/ReadWriteLockTest.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/CountDownLatchTest.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/pool/ThreadPoolTest.java",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/pool/DefaultThreadPoolTest.java",
+    "Java Core/Thread -- avoid DeadLock.md",
+    "Java Core/Thread.md",
+    "Java Core/gRPC.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/dom.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/bcel.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/jcup.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xalan.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xerces.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xmlxsd.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xmlspec.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xhtml11schema.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xhtml11.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xhtml10schema.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/xhtml10.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/schema10part2.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/schema10part1.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/icu.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/cldr.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/zlib.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/wepoll.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/siphash.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/unicode.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/c-libutl.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/public_suffix.md",
+    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/jdk.javadoc/highlightjs.md",
+    "Pasted image 20261129214918.png",
+    "download 1.svg",
+    "Pasted image 20261129214724.png",
+    "download.svg",
+    "Kafka/img/stream-workflow.png",
+    "Kafka/video-review/slides-3.jpg",
+    "Kafka/video-review/frame-215.png",
+    "Kafka/video-review/frame-200.png",
+    "Kafka/video-review/frame-130.png",
+    "Kafka/video-review/frame-99.png"
+  ]
+}

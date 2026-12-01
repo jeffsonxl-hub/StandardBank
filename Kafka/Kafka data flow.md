@@ -1,0 +1,3 @@
+
+
+![[kafka-data-flow.png]]

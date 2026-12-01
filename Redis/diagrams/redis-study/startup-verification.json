@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "scope": "Static content, JS syntax and simulated DOM startup; no Chrome rendering assertion",
+  "sourceHashes": 19,
+  "initialNodes": 9,
+  "expandedNodes": 155,
+  "positiveViewport": true,
+  "nullCanvasStartup": true,
+  "missingResizeObserver": true,
+  "renderErrorFallback": true
+}

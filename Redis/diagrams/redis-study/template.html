@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Redis 学习地图 · 逐层复习与查阅</title>
+<style>
+:root{--ink:#23364a;--muted:#687989;--line:#e0e5e8;--paper:#f7f6f2;--blue:#2563a6;--panel:#fff;--sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.6 var(--sans);background:var(--paper)}button,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 11px}button:hover{background:#edf3f7;border-color:#b7c9d6}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #83b4df;outline-offset:2px}a{color:#2563a6;text-underline-offset:3px}button.active{background:#23364a;color:#fff;border-color:#23364a}
+header{height:83px;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0 25px;background:#fff;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:14px;flex-shrink:0}.mark{width:41px;height:41px;background:#b73b43;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:23px;font-weight:800}.brand h1{font-size:20px;letter-spacing:.3px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}.search{position:relative;max-width:440px;flex:1}.search input{width:100%;padding:10px 50px 10px 36px;border:1px solid var(--line);border-radius:9px;background:#f5f7f8;color:var(--ink)}.search .icon{position:absolute;left:12px;top:10px;color:var(--muted)}.search kbd{position:absolute;right:12px;top:10px;font:12px var(--sans);background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 6px}.top-links{display:flex;gap:12px;font-size:12px;white-space:nowrap}.top-links a{text-decoration:none}
+.workspace{display:grid;grid-template-columns:232px minmax(340px,1fr) 340px;height:calc(100dvh - 83px);min-height:560px}.sidebar{border-right:1px solid var(--line);background:#fbfbf9;overflow:auto;padding:22px 13px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);padding:0 10px;margin-bottom:9px}.nav{display:flex;flex-direction:column;gap:5px}.nav button{border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:9px;padding:10px 9px;font-size:12px;line-height:1.45;border-radius:8px}.nav button:hover{background:#edf1f4}.nav button.current{background:#e8edf2;color:#132f48;font-weight:700}.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}.nav small{font-weight:400;color:var(--muted);font-size:10px;display:block}.side-note{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin:19px 9px 0;padding-top:15px}.side-note strong{display:block;color:var(--ink);font-size:12px;margin-bottom:5px}.side-tools{display:flex;flex-wrap:wrap;gap:7px;margin:13px 9px}.side-tools button{font-size:11px;padding:5px 9px}.search-results{margin-top:15px;display:none}.search-results button{width:100%;text-align:left;font-size:11px;margin-bottom:5px;padding:7px;overflow-wrap:anywhere}.search-results .result-path{font-size:10px;color:var(--muted);display:block}.side-stats{margin:20px 9px 0;font-size:11px;color:var(--muted)}
+.map-area{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:64px;background:#fafbf9}.toolbar-title{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}.toolbar-sub{font-size:10px;color:var(--muted)}.depths{display:flex;align-items:center;gap:4px;white-space:nowrap}.depths span{font-size:10px;color:var(--muted);margin-right:4px}.depths button{font-size:11px;padding:4px 7px;border-radius:5px}.canvas{flex:1;position:relative;overflow:hidden;background-image:radial-gradient(#c6d2dc 0.65px,transparent .65px);background-size:22px 22px;background-color:#f7f8f6;touch-action:none}.canvas svg{width:100%;height:100%;display:block;cursor:grab;user-select:none}.canvas.dragging svg{cursor:grabbing}.map-node{cursor:pointer}.map-node .box{transition:stroke-width .12s}.map-node:hover .box{stroke-width:2.3px}.map-node:focus{outline:none}.map-node:focus .box{stroke:#102c49;stroke-width:3px}.map-node text{pointer-events:none}.toggle{cursor:pointer}.toggle:hover circle{fill:#edf3f8}.canvas-note{position:absolute;left:16px;top:14px;font-size:10px;color:var(--muted);background:#f7f8f6e8;border:1px solid #e3e7e8;border-radius:7px;padding:6px 9px;pointer-events:none}.canvas-controls{position:absolute;bottom:19px;left:18px;display:flex;gap:5px;align-items:center;padding:5px;background:#ffffffed;border:1px solid var(--line);border-radius:11px;box-shadow:0 4px 18px #24374a0a}.canvas-controls button{padding:4px 9px;font-size:13px}.canvas-controls output{font-size:11px;min-width:38px;text-align:center;color:var(--muted)}.map-bottom{display:flex;justify-content:space-between;gap:10px;padding:8px 17px;background:#fff;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+.details{border-left:1px solid var(--line);background:#fff;overflow:auto;padding:24px 23px}.detail-category{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--blue);margin-bottom:12px}.details h2{font-size:23px;line-height:1.45;margin:0 0 13px}.details p{font-size:13px;line-height:1.9;margin:0 0 17px;white-space:pre-wrap;overflow-wrap:anywhere}.details h3{font-size:11px;letter-spacing:.6px;color:var(--muted);margin:24px 0 9px}.detail-actions{display:flex;gap:7px;flex-wrap:wrap}.detail-actions button{font-size:11px}.code{background:#f2f5f7;color:#26425d;border:1px solid #e4eaf0;padding:11px 12px;border-radius:8px;font:11px/1.9 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}.copy{display:block;font-size:10px;padding:3px 7px;margin:7px 0 0 auto}.child-link{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #edf0f1;border-radius:0;padding:9px 0;font-size:12px;background:#fff}.child-link:hover{background:#f7f9fa}.child-link span{color:var(--muted);float:right}.source{margin:7px 0;padding:9px 10px;background:#f7f8fa;border-radius:7px}.source button{border:0;background:transparent;padding:0;text-align:left;font-size:11px;color:var(--blue);line-height:1.6}.source a{display:block;margin-top:4px;font-size:10px}.quiz{border-left:3px solid #bd7b33;background:#faf5ec;padding:12px;font-size:12px;line-height:1.8;border-radius:0 8px 8px 0}.boundary{border:1px solid #e5e9ec;border-radius:8px;padding:12px;color:var(--muted);font-size:11px;margin-top:22px}.crumb{font-size:10px;color:var(--muted);margin:0 0 14px;line-height:1.8}.crumb button{font-size:10px;padding:0;border:0;background:transparent;color:var(--muted)}.empty{font-size:12px;color:var(--muted);padding:10px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:9px 15px;background:#20364a;color:#fff;border-radius:8px;font-size:12px;z-index:30;display:none}
+dialog{border:1px solid var(--line);border-radius:14px;width:min(1000px,94vw);max-height:88vh;padding:0;color:var(--ink);box-shadow:0 20px 90px #102b4933}dialog::backdrop{background:#172d4277}.dialog-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 22px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:16px;margin:0}.dialog-head small{font-size:10px;color:var(--muted)}.source-text{margin:0;padding:22px 28px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.9 var(--sans);background:#fafbf9}.source-index{padding:15px 24px}.source-index button{display:block;width:100%;text-align:left;font-size:12px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 5px}.dialog-body{overflow:auto}.mobile-note{display:none}
+@media(min-width:1700px){.workspace{grid-template-columns:248px minmax(500px,1fr) 380px}.details{padding:28px}.toolbar-title{max-width:350px}}
+@media(max-width:1150px){.workspace{grid-template-columns:195px minmax(300px,1fr) 290px}.sidebar{padding-left:8px;padding-right:8px}.details{padding:20px 16px}.toolbar{flex-wrap:wrap;gap:5px}.toolbar-title{font-size:12px}.brand p{display:none}.top-links{display:none}}
+@media(max-width:820px){header{height:auto;min-height:76px;flex-wrap:wrap;padding:13px 15px;gap:10px}.brand h1{font-size:17px}.brand p{display:block;font-size:10px}.mark{width:34px;height:34px;font-size:19px}.search{max-width:none;flex-basis:100%;min-width:0}.workspace{height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}.sidebar{min-width:0;padding:10px;border-right:0;border-bottom:1px solid var(--line);overflow:visible}.nav{flex-direction:row;overflow:auto;max-width:100%}.nav button{flex-shrink:0;padding:7px;font-size:11px}.nav small,.sidebar .eyebrow,.side-note,.side-stats,.side-tools{display:none}.map-area{height:65dvh;min-height:450px}.details{min-width:0;border-left:0;border-top:1px solid var(--line);overflow:visible;padding:24px}.details h2{font-size:21px}.toolbar-title{max-width:220px}.source-text{padding:15px;font-size:12px}.search-results{max-height:220px;overflow:auto}.canvas-note{font-size:9px}.mobile-note{display:block;font-size:10px;color:var(--muted)}}
+@media print{header,.sidebar,.toolbar,.details,.canvas-controls,.canvas-note,.map-bottom,dialog{display:none!important}.workspace{display:block;height:auto}.map-area{height:95vh}.canvas{background:#fff}}
+/* Give the flex item a definite size; SVG percentage heights are not used for layout. */
+.workspace{height:calc(100vh - 83px);height:calc(100dvh - 83px)}
+.canvas{flex:1 1 0%;min-height:0}
+.canvas>svg,.map-fallback{position:absolute;inset:0;width:100%;height:100%}
+.canvas>#map{visibility:hidden}
+.map-fallback{overflow:auto;background:#f6f5f1}
+.map-fallback svg{position:absolute;inset:0;width:100%;height:100%;cursor:default}
+.interactive-ready>#map{visibility:visible}
+.interactive-ready>.map-fallback{display:none}
+.map-status{position:absolute;top:12px;left:14px;right:14px;background:#fff8e7;border:1px solid #dec994;border-radius:7px;padding:8px 10px;font-size:11px;z-index:2;overflow-wrap:anywhere}
+.map-status a{margin-left:8px}
+.interactive-ready>.map-status{display:none}
+@media(max-width:820px){.workspace{height:auto}.map-area{height:65vh;height:65dvh}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark" aria-hidden="true">R</div><div><h1>Redis 学习地图</h1><p>从数据模型，到可靠业务</p></div></div>
+ <label class="search"><span class="icon" aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索知识点、命令或易错点…" aria-label="搜索全部知识点"><kbd>/</kbd></label>
+ <div class="top-links"><a href="README.md">完整大纲 ↗</a><a href="redis-map.mm" download>可编辑导图 ↓</a><a href="redis-overview.svg" target="_blank" rel="noopener">总览图 ↗</a></div>
+</header>
+<main class="workspace">
+ <aside class="sidebar" aria-label="主题导航">
+  <div class="eyebrow">Learning path / 学习主线</div>
+  <nav class="nav" id="nav"></nav>
+  <div class="search-results" id="results" aria-live="polite"></div>
+  <div class="side-note"><strong>按层理解，按需深入</strong>① 选择主线聚焦主题<br>② 点击圆形 ＋ 逐层展开<br>③ 点击节点阅读说明与命令<br>④ 搜索可穿透未展开层级</div>
+  <div class="side-tools"><button id="sourceIndex">原始笔记索引</button><button id="reset">恢复总览</button></div>
+  <div class="side-stats" id="stats"></div>
+ </aside>
+ <section class="map-area" aria-label="交互思维导图">
+  <div class="toolbar"><div><div class="toolbar-title" id="focusTitle">全部知识总览</div><div class="toolbar-sub" id="scopeText">先看主线，再逐层展开</div></div><div class="depths"><span>展开层数</span><button data-depth="1" class="active">1</button><button data-depth="2">2</button><button data-depth="3">3</button><button data-depth="4">4</button></div></div>
+  <div class="canvas" id="canvas"><div class="map-fallback" id="mapFallback" aria-label="Redis 静态总览">__STATIC_MAP__</div><svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Redis 知识节点与层级关系"></svg><div class="map-status" role="status"><span id="mapStatus">当前显示静态总览；交互导图正在初始化。</span><a href="redis-overview.svg" target="_blank" rel="noopener">打开独立总览图 ↗</a><a href="README.md">完整大纲 ↗</a></div><div class="canvas-note">拖动平移 · 滚轮缩放 · ＋ 展开 · 节点查看详情</div><div class="canvas-controls"><button id="zoomOut" aria-label="缩小">−</button><output id="zoomLabel">100%</output><button id="zoomIn" aria-label="放大">＋</button><button id="fit">适应画布</button><button id="exportSvg">导出当前 SVG</button></div></div>
+  <div class="map-bottom"><span id="visibleCount"></span><span>完全离线 · 来源 19 份笔记 · 2026.11.25</span></div>
+ </section>
+ <aside class="details" id="details" aria-label="所选节点详情"></aside>
+</main>
+<dialog id="sourceDialog"><div class="dialog-head"><div><h2 id="sourceTitle"></h2><small>生成时的原文快照；查看外部链接时才会离开本地导图。</small></div><button id="closeDialog" aria-label="关闭原文">关闭 ✕</button></div><div class="dialog-body" id="sourceBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script type="application/json" id="mapData">__PAYLOAD__</script>
+<script>
+window.redisMapReportError=function(error){
+ document.getElementById('canvas').classList.remove('interactive-ready');
+ document.getElementById('mapStatus').textContent='交互导图加载失败，已保留静态总览。错误：'+(error&&error.message?error.message:String(error));
+};
+window.addEventListener('error',function(event){window.redisMapReportError(event.error||event.message);});
+</script>
+<script>
+'use strict';
+try {
+const DATA=JSON.parse(document.getElementById('mapData').textContent), ROOT=DATA.root;
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const COLORS=['#2563a6','#1c7b79','#7452a0','#ba6c26','#bd4760','#4e7d38','#5661ab','#9a7042'];
+const byId=new Map(), parent=new Map();
+function index(n,p){byId.set(n.id,n);if(p)parent.set(n.id,p.id);n.children.forEach(c=>index(c,n));}index(ROOT);
+let focus=ROOT.id, selected=ROOT.id, depth=1, expanded=new Set(), query='', matches=[], matchSet=null, matchPath=null, beforeSearch=null;
+let camera={x:0,y:0,scale:1}, bounds={x:0,y:0,w:1000,h:700}, currentNodes=[], currentEdges=[], positions=new Map();
+let searchTimer, dragging=null, didDrag=false;
+const ctx=document.createElement('canvas').getContext('2d');if(ctx)ctx.font='16px "Microsoft YaHei",sans-serif';
+function branchIndex(id){const p=id.split('-');return p.length>1?Number(p[1])-1:-1;}
+function colorFor(id){const i=branchIndex(id);return i<0?'#23364a':COLORS[i];}
+function pathOf(id){const a=[];while(id){a.unshift(byId.get(id));id=parent.get(id);}return a;}
+function el(tag,attrs={},text){const e=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(text!==undefined)e.textContent=text;return e;}
+function dom(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+function notify(text){$('toast').textContent=text;$('toast').style.display='block';clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('toast').style.display='none',2200);}
+function wrap(text,max=216){const lines=[];let s='';const width=t=>ctx?ctx.measureText(t).width:Array.from(t).reduce((w,c)=>w+(/[\u0000-\u007f]/.test(c)?9:16),0);for(const ch of text){if(width(s+ch)>max&&s){lines.push(s);s=ch;}else s+=ch;}if(s)lines.push(s);return lines;}
+function visibleChildren(n){if(matchPath)return n.children.filter(c=>matchPath.has(c.id));return expanded.has(n.id)?n.children:[];}
+function setDepth(d){depth=d;expanded.clear();const f=byId.get(focus);function walk(n,rel){if(rel<d&&n.children.length)expanded.add(n.id);n.children.forEach(c=>walk(c,rel+1));}walk(f,0);document.querySelectorAll('[data-depth]').forEach(b=>b.classList.toggle('active',Number(b.dataset.depth)===d));render(true);}
+function clearSearch(restore=true){clearTimeout(searchTimer);$('search').value='';query='';matches=[];matchSet=null;matchPath=null;$('results').style.display='none';if(restore&&beforeSearch){focus=beforeSearch.focus;depth=beforeSearch.depth;expanded=new Set(beforeSearch.expanded);}beforeSearch=null;}
+function go(id){clearSearch(false);focus=id;selected=id;updateNav();setDepth(1);showDetails(id);}
+function updateNav(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('current',b.dataset.id===focus));$('focusTitle').textContent=focus===ROOT.id?'全部知识总览':byId.get(focus).title;$('scopeText').textContent=query?'搜索会展开匹配节点及其祖先路径':'先看结构；细节与命令在右侧';}
+function initNav(){const add=(n,label,sub)=>{const b=dom('button');b.dataset.id=n.id;const d=dom('i','dot');d.style.background=colorFor(n.id);b.append(d);const t=dom('span','',label);if(sub)t.append(dom('small','',sub));b.append(t);b.onclick=()=>go(n.id);$('nav').append(b);};add(ROOT,'全部知识总览','8 条主线，一次定位');ROOT.children.forEach(n=>add(n,n.title));$('stats').textContent=`${DATA.stats.documents} 份原文 · ${DATA.stats.nodes} 个节点 · 最深 5 层`;updateNav();}
+function layout(){
+ currentNodes=[];currentEdges=[];positions=new Map();const heights=new Map(), sizes=new Map();
+ const size=n=>{if(!sizes.has(n.id)){const lines=wrap(n.title);sizes.set(n.id,{w:260,h:Math.max(62,lines.length*24+26),lines});}return sizes.get(n.id);};
+ function measure(n){const cs=visibleChildren(n);const h=Math.max(size(n).h,cs.reduce((a,c)=>a+measure(c),0)+Math.max(0,cs.length-1)*18);heights.set(n.id,h);return h;}
+ function place(n,x,y,side,p){const s=size(n);positions.set(n.id,{x:x-s.w/2,y:y-s.h/2,...s,side});currentNodes.push(n);if(p)currentEdges.push({from:p.id,to:n.id});const cs=visibleChildren(n);let yy=y-(cs.reduce((a,c)=>a+heights.get(c.id),0)+Math.max(0,cs.length-1)*18)/2;cs.forEach(c=>{place(c,x+side*340,yy+heights.get(c.id)/2,side,n);yy+=heights.get(c.id)+18;});}
+ const root=byId.get(focus);measure(root);
+ if(focus===ROOT.id){const all=visibleChildren(root);const left=all.filter(n=>branchIndex(n.id)<4),right=all.filter(n=>branchIndex(n.id)>=4);const s=size(root);positions.set(root.id,{x:-s.w/2,y:-s.h/2,...s,side:0});currentNodes.push(root);for(const [list,side] of [[left,-1],[right,1]]){let y=-(list.reduce((a,n)=>a+heights.get(n.id),0)+Math.max(0,list.length-1)*30)/2;list.forEach(n=>{place(n,side*340,y+heights.get(n.id)/2,side,root);y+=heights.get(n.id)+30;});}}
+ else place(root,0,0,1,null);
+ const ps=[...positions.values()];const minx=Math.min(...ps.map(p=>p.x))-50,miny=Math.min(...ps.map(p=>p.y))-60,maxx=Math.max(...ps.map(p=>p.x+p.w))+50,maxy=Math.max(...ps.map(p=>p.y+p.h))+70;bounds={x:minx,y:miny,w:maxx-minx,h:maxy-miny};
+}
+function render(fit=false){
+ layout();const svg=$('map');svg.replaceChildren();
+ const title=el('title',{},'Redis 学习思维导图');svg.append(title);
+ for(const e of currentEdges){const a=positions.get(e.from),b=positions.get(e.to),left=b.side<0,x1=a.x+(left?0:a.w),y1=a.y+a.h/2,x2=b.x+(left?b.w:0),y2=b.y+b.h/2,m=(x1+x2)/2;svg.append(el('path',{d:`M ${x1} ${y1} C ${m} ${y1} ${m} ${y2} ${x2} ${y2}`,fill:'none',stroke:colorFor(e.to),'stroke-width':1.8,opacity:.55}));}
+ for(const n of currentNodes){
+  const p=positions.get(n.id),c=colorFor(n.id),isRoot=n.id===ROOT.id,sel=n.id===selected,hit=matchSet?.has(n.id);
+  const g=el('g',{class:'map-node',transform:`translate(${p.x},${p.y})`,tabindex:0,role:'button','aria-label':n.title,'data-id':n.id});
+  g.append(el('rect',{class:'box',width:p.w,height:p.h,rx:12,fill:isRoot?'#23364a':hit?'#fff0c6':'#fff',stroke:sel?'#17324d':c,'stroke-width':sel?3:1.5}));
+  if(!isRoot)g.append(el('rect',{x:0,y:12,width:4,height:p.h-24,rx:2,fill:c}));
+  const y=(p.h-p.lines.length*24)/2+18;
+  p.lines.forEach((line,i)=>g.append(el('text',{x:18,y:y+i*24,fill:isRoot?'white':c,'font-family':'Microsoft YaHei, sans-serif','font-size':16,'font-weight':n.depth<=1?700:500},line)));
+  const count=n.children.length;if(count){const tx=p.side<0?0:p.w,open=!!visibleChildren(n).length;const t=el('g',{class:'toggle',transform:`translate(${tx},${p.h/2})`,role:'button',tabindex:0,'aria-label':`${open?'收起':'展开'} ${n.title}`,'aria-expanded':open});t.append(el('circle',{r:11,fill:'#fff',stroke:c,'stroke-width':1.5}));t.append(el('text',{'text-anchor':'middle',y:5,fill:c,'font-family':'sans-serif','font-size':16},open?'−':'+'));const toggle=ev=>{ev.stopPropagation();if(query){go(n.id);return;}expanded.has(n.id)?expanded.delete(n.id):expanded.add(n.id);selected=n.id;render(true);showDetails(n.id);};t.addEventListener('click',toggle);t.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(ev);}});g.append(t);}
+  const choose=ev=>{if(didDrag)return;ev.stopPropagation();selected=n.id;render(false);showDetails(n.id);};g.addEventListener('click',choose);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'){choose(ev);}else if(ev.key===' '){ev.preventDefault();if(n.children.length){expanded.has(n.id)?expanded.delete(n.id):expanded.add(n.id);render(true);}}});svg.append(g);
+ }
+ $('visibleCount').textContent=query?`搜索匹配 ${matches.length} 项 · 展示 ${currentNodes.length} 个节点`:`当前展示 ${currentNodes.length} / ${DATA.stats.nodes} 个节点`;
+ updateNav();if(fit)fitMap();else applyCamera();
+}
+function viewport(){const r=$('canvas').getBoundingClientRect();return {w:Math.max(1,r.width||800),h:Math.max(1,r.height||600)};}
+function applyCamera(){const {w,h}=viewport(),svg=$('map');svg.style.width=w+'px';svg.style.height=h+'px';svg.setAttribute('width',w);svg.setAttribute('height',h);svg.setAttribute('viewBox',`${camera.x-w/camera.scale/2} ${camera.y-h/camera.scale/2} ${w/camera.scale} ${h/camera.scale}`);$('zoomLabel').textContent=Math.round(camera.scale*100)+'%';}
+function fitMap(){const {w,h}=viewport();camera={x:bounds.x+bounds.w/2,y:bounds.y+bounds.h/2,scale:Math.max(.06,Math.min(1.25,Math.max(1,w-42)/bounds.w,Math.max(1,h-100)/bounds.h))};applyCamera();}
+function zoom(f,clientX,clientY){const r=$('canvas').getBoundingClientRect(),{w,h}=viewport(),px=clientX===undefined?0:clientX-r.left-w/2,py=clientY===undefined?0:clientY-r.top-h/2;const old=camera.scale,next=Math.max(.06,Math.min(3,old*f));camera.x+=px/old-px/next;camera.y+=py/old-py/next;camera.scale=next;applyCamera();}
+function showDetails(id){
+ const n=byId.get(id),box=$('details');box.replaceChildren();const path=pathOf(id);const crumb=dom('div','crumb');path.forEach((p,i)=>{if(i)crumb.append(document.createTextNode(' / '));const b=dom('button','',p.title.replace(/^\d+ /,''));b.onclick=()=>go(p.id);crumb.append(b);});box.append(crumb);
+ const cat=dom('div','detail-category',id===ROOT.id?'LEARNING ATLAS / 学习索引':`L${n.depth+1} · ${path[1]?.title||'知识点'}`);cat.style.color=colorFor(id);box.append(cat,dom('h2','',n.title),dom('p','',n.detail));
+ const actions=dom('div','detail-actions');if(n.children.length){const b=dom('button','','聚焦此分支 ↗');b.onclick=()=>go(id);actions.append(b);}if(parent.has(id)){const b=dom('button','','返回上级');b.onclick=()=>go(parent.get(id));actions.append(b);}box.append(actions);
+ if(n.commands.length){box.append(dom('h3','','命令 / API 速查'));const code=dom('pre','code',n.commands.join('\n'));box.append(code);const b=dom('button','copy','复制命令');b.onclick=async()=>{const text=n.commands.join('\n');try{if(navigator.clipboard)await navigator.clipboard.writeText(text);else{const t=dom('textarea');t.value=text;box.append(t);t.select();if(!document.execCommand('copy'))throw Error();t.remove();}notify('命令已复制');}catch{notify('当前浏览器限制复制，请选中文本复制');}};box.append(b);}
+ if(n.children.length){box.append(dom('h3','',`下一层 · ${n.children.length} 个主题`));n.children.forEach(c=>{const b=dom('button','child-link',c.title);b.append(dom('span','','→'));b.onclick=()=>{selected=c.id;expanded.add(n.id);render(true);showDetails(c.id);};box.append(b);});}
+ if(n.quiz){box.append(dom('h3','','复习自测'),dom('div','quiz',n.quiz));}
+ box.append(dom('h3','','回到原始笔记'));n.refs.forEach(r=>{const s=DATA.sources[r-1],row=dom('div','source'),b=dom('button','',s.name);b.onclick=()=>openSource(s);const a=dom('a','','打开原始 Markdown ↗');a.href=s.path;a.target='_blank';a.rel='noopener';row.append(b,a);box.append(row);});
+ if(n.id===ROOT.id){box.append(dom('div','boundary','建议先顺序复习 01–04，再学习 Java、缓存与实验。总览图保留结构，详细机制和边界在更深层节点。原文内容为生成时快照，学习参数不等于生产配置。'));}
+ box.scrollTop=0;
+}
+function openSource(s){$('sourceTitle').textContent=s.name;$('sourceBody').replaceChildren(dom('pre','source-text',s.text));if(!$('sourceDialog').open)$('sourceDialog').showModal();$('sourceDialog').scrollTop=0;}
+function sourceIndex(){ $('sourceTitle').textContent='原始笔记索引 · 19 份';const list=dom('div','source-index');DATA.sources.forEach(s=>{const b=dom('button','',String(s.id).padStart(2,'0')+'  '+s.name);b.onclick=()=>openSource(s);list.append(b);});$('sourceBody').replaceChildren(list);$('sourceDialog').showModal();}
+function doSearch(){
+ const q=$('search').value.trim().toLocaleLowerCase();if(!q){clearSearch(true);render(true);return;}
+ if(!query)beforeSearch={focus,depth,expanded:[...expanded]};query=q;focus=ROOT.id;
+ matches=[...byId.values()].filter(n=>(n.title+' '+n.detail+' '+n.commands.join(' ')+' '+n.quiz).toLocaleLowerCase().includes(q));matchSet=new Set(matches.map(n=>n.id));matchPath=new Set([ROOT.id]);matches.forEach(n=>pathOf(n.id).forEach(p=>matchPath.add(p.id)));
+ const res=$('results');res.replaceChildren(dom('div','eyebrow',`匹配 ${matches.length} 项`));if(!matches.length)res.append(dom('div','empty','没有匹配结果。可尝试命令或中文关键词。'));
+ matches.slice(0,40).forEach(n=>{const b=dom('button','',n.title);b.append(dom('span','result-path',pathOf(n.id).slice(1,-1).map(x=>x.title.replace(/^\d+ /,'')).join(' / ')));b.onclick=()=>{selected=n.id;showDetails(n.id);render(false);const p=positions.get(n.id);if(p){camera.x=p.x+p.w/2;camera.y=p.y+p.h/2;camera.scale=1;applyCamera();}};res.append(b);});if(matches.length>40)res.append(dom('div','empty','仅列出前 40 项，请缩小搜索范围。'));res.style.display='block';render(true);
+}
+function exportSvg(){const clone=$('map').cloneNode(true);clone.setAttribute('viewBox',`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`);clone.setAttribute('width',bounds.w);clone.setAttribute('height',bounds.h);clone.insertBefore(el('rect',{x:bounds.x,y:bounds.y,width:bounds.w,height:bounds.h,fill:'#f7f8f6'}),clone.firstChild);clone.querySelectorAll('[tabindex]').forEach(e=>e.removeAttribute('tabindex'));const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob),a=dom('a');a.href=url;a.download='redis-'+focus+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);notify('已导出当前可见层级');}
+$('canvas').addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});
+$('map').addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.map-node'))return;dragging={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y};didDrag=false;$('canvas').classList.add('dragging');$('map').setPointerCapture(e.pointerId);});
+$('map').addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y;if(Math.abs(dx)+Math.abs(dy)>3)didDrag=true;camera.x=dragging.cx-dx/camera.scale;camera.y=dragging.cy-dy/camera.scale;applyCamera();});
+function endDrag(){dragging=null;$('canvas').classList.remove('dragging');setTimeout(()=>didDrag=false,0);}$('map').addEventListener('pointerup',endDrag);$('map').addEventListener('pointercancel',endDrag);
+document.querySelectorAll('[data-depth]').forEach(b=>b.onclick=()=>{if(query)clearSearch(true);setDepth(Number(b.dataset.depth));});
+$('search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(doSearch,140);});
+$('zoomIn').onclick=()=>zoom(1.2);$('zoomOut').onclick=()=>zoom(1/1.2);$('fit').onclick=fitMap;$('exportSvg').onclick=exportSvg;$('reset').onclick=()=>go(ROOT.id);$('sourceIndex').onclick=sourceIndex;$('closeDialog').onclick=()=>$('sourceDialog').close();
+$('sourceDialog').addEventListener('click',e=>{if(e.target===$('sourceDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&!$('sourceDialog').open){e.preventDefault();$('search').focus();}if(e.key==='Escape'&&document.activeElement===$('search')){clearSearch(true);render(true);$('search').blur();}});
+if(window.ResizeObserver)new ResizeObserver(()=>applyCamera()).observe($('canvas'));
+else window.addEventListener('resize',applyCamera);
+initNav();setDepth(1);showDetails(ROOT.id);
+$('canvas').classList.add('interactive-ready');
+requestAnimationFrame(fitMap);
+// Read-only diagnostics used by the local verification script.
+window.redisMapDiagnostics=()=>({nodes:byId.size,visible:currentNodes.length,focus,selected,matches:matches.length,viewBox:$('map').getAttribute('viewBox'),sources:DATA.sources.length});
+} catch(error) { window.redisMapReportError(error); }
+</script>
+</body>
+</html>

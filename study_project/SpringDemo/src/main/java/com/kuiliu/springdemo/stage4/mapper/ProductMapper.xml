@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.kuiliu.springdemo.stage4.mapper.ProductMapper">
+
+    <select id="findById" resultType="com.kuiliu.springdemo.stage4.entity.Product">
+        SELECT * FROM products WHERE id = #{id}
+    </select>
+
+    <insert id="addProduct"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO products (name,price, stock) VALUES (#{name},#{price},#{stock})
+    </insert>
+
+    <update id="updateProduct">
+        UPDATE products
+        SET name = #{name}, price=#{price}, stock=#{stock}
+        WHERE id = #{id}
+    </update>
+
+
+    <delete id="deleteById">
+        DELETE FROM products WHERE id = #{id}
+    </delete>
+
+    <select id="search" resultType="com.kuiliu.springdemo.stage4.entity.Product">
+        SELECT * FROM products
+        <where>
+            <if test="name != null and name !=''">
+                AND name like CONCAT('%',#{name},'%')
+            </if>
+            <if test="minimumPrice !=null">
+                AND price >= #{minimumPrice}
+            </if>
+        </where>
+        ORDER BY id
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="findByIds" resultType="com.kuiliu.springdemo.stage4.entity.Product">
+        SELECT * FROM products
+        <choose>
+            <when test="ids != null and ids.size() > 0">
+                WHERE id IN
+                <foreach collection="ids"
+                         item="id"
+                         open="("
+                         separator=","
+                         close=")">
+                    #{id}
+                </foreach>
+            </when>
+            <otherwise>
+                WHERE 1 = 0
+            </otherwise>
+        </choose>
+    </select>
+
+    <update id="deduckStock">
+        UPDATE products
+        SET stock = stock - #{quantity}
+        WHERE id = #{id}
+        AND stock >= #{quantity}
+    </update>
+</mapper>
