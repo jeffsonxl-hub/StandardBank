@@ -1,0 +1,15 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: transfer-service
+  datasource:
+    url: jdbc:postgresql://localhost:15432/transfer_db
+    username: transfer_app
+    password: ${TRANSFER_DB_PASSWORD:12345678}
+
+management:
+  endpoint:
+    health:
+      show-details: always

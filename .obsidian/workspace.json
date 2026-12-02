@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Java Core/Thread.md",
+                "file": "Java Core/常用工具类.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Thread"
+              "title": "常用工具类"
             }
           }
         ]
@@ -188,21 +188,23 @@
       "bases:Create new base": false
     }
   },
-  "active": "2993b8bff6cc8094",
+  "active": "a294f0987b11f872",
   "lastOpenFiles": [
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day4/MyThread.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day4/MyRunnable.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day4/VisibilityExample.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day4",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/SemaphoreTest.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/CyclicBarrierTest.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/ReadWriteLockTest.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc/CountDownLatchTest.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/juc",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/pool/ThreadPoolTest.java",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/core/thread/pool/DefaultThreadPoolTest.java",
-    "Java Core/Thread -- avoid DeadLock.md",
+    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/TransferRepository.java",
+    "study_project/IntegratedExercise/docs/superpowers/specs/2026-12-02-banking-learning-design.md",
+    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/StoredTransfer.java",
+    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/account/AccountForTransfer.java",
+    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/TransferResponse.java",
+    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/TransferRequest.java",
+    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer",
+    "study_project/IntegratedExercise/services/transfer-service/target/classes/db/migration/V3__create_transfer_record.sql",
+    "study_project/IntegratedExercise/services/transfer-service/src/main/resources/db/migration/V3__create_transfer_record.sql",
+    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/account/AccountController.class",
+    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/account/AccountResponse.class",
+    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/account/AccountRepository.class",
+    "study_project/IntegratedExercise/AGENTS.md",
     "Java Core/Thread.md",
+    "Java Core/Thread -- avoid DeadLock.md",
     "Java Core/gRPC.md",
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/dom.md",
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/bcel.md",
@@ -224,8 +226,6 @@
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/siphash.md",
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/unicode.md",
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/c-libutl.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/public_suffix.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/jdk.javadoc/highlightjs.md",
     "Pasted image 20261129214918.png",
     "download 1.svg",
     "Pasted image 20261129214724.png",
