@@ -27,5 +27,6 @@
 
     <modules>
         <module>services/transfer-service</module>
+        <module>services/risk-service</module>
     </modules>
 </project>

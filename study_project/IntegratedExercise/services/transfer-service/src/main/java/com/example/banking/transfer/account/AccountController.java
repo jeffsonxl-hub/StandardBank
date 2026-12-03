@@ -25,4 +25,13 @@ public class AccountController {
                 HttpStatus.NOT_FOUND, "Account not found!"
         ));
     }
+
+    @GetMapping("/{id}/balance")
+    public AccountBalanceResponse getBalance(@PathVariable("id") UUID id) {
+        return accountRepository.findBalanceById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Account not found"
+                ));
+    }
 }

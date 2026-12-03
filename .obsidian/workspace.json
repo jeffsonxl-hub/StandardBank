@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Java Core/常用工具类.md",
+                "file": "HTTP 状态码/HTTP 状态码一览.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "常用工具类"
+              "title": "HTTP 状态码一览"
             }
           }
         ]
@@ -190,18 +190,23 @@
   },
   "active": "a294f0987b11f872",
   "lastOpenFiles": [
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/TransferRepository.java",
-    "study_project/IntegratedExercise/docs/superpowers/specs/2026-12-02-banking-learning-design.md",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/StoredTransfer.java",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/account/AccountForTransfer.java",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/TransferResponse.java",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer/TransferRequest.java",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/transfer",
-    "study_project/IntegratedExercise/services/transfer-service/target/classes/db/migration/V3__create_transfer_record.sql",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/resources/db/migration/V3__create_transfer_record.sql",
+    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com/example/banking/transfer/transfer/TransferRepositoryIntegrationTest.class",
+    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com/example/banking/transfer/transfer/TransferServiceIntegrationTest.class",
+    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com/example/banking/transfer/transfer",
+    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com/example/banking/transfer",
+    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com/example/banking",
+    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com/example",
+    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com",
     "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/account/AccountController.class",
-    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/account/AccountResponse.class",
-    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/account/AccountRepository.class",
+    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/risk/RiskCheckResponse.class",
+    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/transfer/TransferService.class",
+    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/transfer/TransferResult.class",
+    "HTTP 状态码/HTTP 状态码一览.md",
+    "Full-Stack技术手册.md",
+    "architecture.md",
+    "Java Core/常用工具类.md",
+    "study_project/IntegratedExercise/docs/learning-plan.md",
+    "study_project/IntegratedExercise/docs/superpowers/specs/2026-12-02-banking-learning-design.md",
     "study_project/IntegratedExercise/AGENTS.md",
     "Java Core/Thread.md",
     "Java Core/Thread -- avoid DeadLock.md",
@@ -221,11 +226,6 @@
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/schema10part1.md",
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/icu.md",
     "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/cldr.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/zlib.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/wepoll.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/siphash.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/unicode.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.base/c-libutl.md",
     "Pasted image 20261129214918.png",
     "download 1.svg",
     "Pasted image 20261129214724.png",

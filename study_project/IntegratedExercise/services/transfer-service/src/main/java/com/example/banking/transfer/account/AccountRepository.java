@@ -69,4 +69,22 @@ public class AccountRepository {
 
         jdbcTemplate.update(sql, balance, accountId);
     }
+
+    public Optional<AccountBalanceResponse> findBalanceById(UUID id) {
+        String sql = """
+            SELECT id, balance, currency
+            FROM account
+            WHERE id = ?
+            """;
+
+        return jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> new AccountBalanceResponse(
+                        rs.getObject("id", UUID.class),
+                        rs.getBigDecimal("balance").toPlainString(),
+                        rs.getString("currency")
+                ),
+                id
+        ).stream().findFirst();
+    }
 }

@@ -55,8 +55,8 @@ public class TransferRepository {
                 id, initiator_sub, idempotency_key,
                 from_account_id, to_account_id,
                 amount, currency)
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT ON uk_transfer_initiator_key 
+                VALUES (?, ?, ?, ?, ?, ?,?)
+                ON CONFLICT ON CONSTRAINT uk_transfer_initiator_key 
                 DO NOTHING
                 RETURNING id, from_account_id, to_account_id, amount, currency, created_at
         """;
