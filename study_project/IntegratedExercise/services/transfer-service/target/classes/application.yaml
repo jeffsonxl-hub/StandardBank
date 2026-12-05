@@ -4,6 +4,21 @@ server:
 spring:
   application:
     name: transfer-service
+  mvc:
+    problemdetails:
+      enabled: true
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: ${RABBITMQ_USER:banking_app}
+    password: ${RABBITMQ_PASSWORD:rabbit}
+    virtual-host: banking-lab
+    connection-timeout: 3s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+
   datasource:
     url: jdbc:postgresql://localhost:15432/transfer_db
     username: transfer_app

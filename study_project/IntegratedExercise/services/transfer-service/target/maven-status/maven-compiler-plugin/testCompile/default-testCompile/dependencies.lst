@@ -1,4 +1,4 @@
-classpath:C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\target\classes	13:bfb117bac2ac799111936f3590a28cdd8605b13a8ca5ce1ce0460fc1f4f94b1d
+classpath:C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\target\classes	20:1c2ce0a3a1e16b1626da24ff14885367133f334a12523727b72ca4d76077f5dc
 classpath:C:\Users\Administrator\.m2\repository\org\springframework\boot\spring-boot-starter-webmvc\4.2.0\spring-boot-starter-webmvc-4.2.0.jar	4747:1796206765757
 classpath:C:\Users\Administrator\.m2\repository\org\springframework\boot\spring-boot-starter\4.2.0\spring-boot-starter-4.2.0.jar	4766:1796206764976
 classpath:C:\Users\Administrator\.m2\repository\org\springframework\boot\spring-boot-starter-logging\4.2.0\spring-boot-starter-logging-4.2.0.jar	4741:1796206765757
@@ -97,3 +97,20 @@ classpath:C:\Users\Administrator\.m2\repository\org\springframework\spring-core\
 classpath:C:\Users\Administrator\.m2\repository\commons-logging\commons-logging\1.4.0\commons-logging-1.4.0.jar	75828:1796206765452
 classpath:C:\Users\Administrator\.m2\repository\org\springframework\spring-test\7.1.0\spring-test-7.1.0.jar	1115569:1796266519549
 classpath:C:\Users\Administrator\.m2\repository\org\xmlunit\xmlunit-core\2.14.0\xmlunit-core-2.14.0.jar	179911:1796266519381
+classpath:C:\Users\Administrator\.m2\repository\org\springframework\boot\spring-boot-starter-rabbitmq\4.2.0\spring-boot-starter-rabbitmq-4.2.0.jar	4764:1796388829966
+classpath:C:\Users\Administrator\.m2\repository\org\springframework\boot\spring-boot-rabbitmq\4.2.0\spring-boot-rabbitmq-4.2.0.jar	103097:1796388830561
+classpath:C:\Users\Administrator\.m2\repository\org\springframework\spring-messaging\7.1.0\spring-messaging-7.1.0.jar	615374:1796388830604
+classpath:C:\Users\Administrator\.m2\repository\org\springframework\amqp\spring-rabbit\4.2.0\spring-rabbit-4.2.0.jar	645080:1796388831110
+classpath:C:\Users\Administrator\.m2\repository\org\springframework\amqp\spring-amqp\4.2.0\spring-amqp-4.2.0.jar	240520:1796388830537
+classpath:C:\Users\Administrator\.m2\repository\com\rabbitmq\amqp-client\5.37.1\amqp-client-5.37.1.jar	741139:1796388831543
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-transport\4.2.20.Final\netty-transport-4.2.20.Final.jar	553002:1796388830538
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-common\4.2.20.Final\netty-common-4.2.20.Final.jar	906489:1796388830953
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-buffer\4.2.20.Final\netty-buffer-4.2.20.Final.jar	380463:1796388830674
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-resolver\4.2.20.Final\netty-resolver-4.2.20.Final.jar	32974:1796388830051
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-codec\4.2.20.Final\netty-codec-4.2.20.Final.jar	3952:1796388831207
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-codec-base\4.2.20.Final\netty-codec-base-4.2.20.Final.jar	156501:1796388830192
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-codec-compression\4.2.20.Final\netty-codec-compression-4.2.20.Final.jar	238243:1796388831045
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-codec-protobuf\4.2.20.Final\netty-codec-protobuf-4.2.20.Final.jar	15117:1796388830836
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-codec-marshalling\4.2.20.Final\netty-codec-marshalling-4.2.20.Final.jar	20374:1796388830147
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-handler\4.2.20.Final\netty-handler-4.2.20.Final.jar	596269:1796388831292
+classpath:C:\Users\Administrator\.m2\repository\io\netty\netty-transport-native-unix-common\4.2.20.Final\netty-transport-native-unix-common-4.2.20.Final.jar	47411:1796388831006

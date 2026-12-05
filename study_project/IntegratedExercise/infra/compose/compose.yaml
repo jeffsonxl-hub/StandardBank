@@ -2,6 +2,7 @@ name: banking-lab
 
 services:
   postgres:
+    restart: unless-stopped
     image: postgres:16.16
     environment:
       POSTGRES_USER: postgres
@@ -19,6 +20,7 @@ services:
       start_period: 10s
 
   mysql:
+    restart: unless-stopped
     image: mysql:8.4.13
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请设置MySQL管理员密码}
@@ -43,6 +45,7 @@ services:
       start_period: 30s
 
   redis:
+    restart: unless-stopped
     image: redis:7.4.12
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?请设置Redis密码}
@@ -64,6 +67,7 @@ services:
       start_period: 5s
 
   rabbitmq:
+    restart: unless-stopped
     image: rabbitmq:4.4.1-management-alpine
     hostname: rabbitmq
     environment:
@@ -82,8 +86,21 @@ services:
       retries: 12
       start_period: 30s
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: [ "start-dev" ]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?请设置Keycloak管理员用户名}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?请设置Keycloak管理员密码}
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+
 volumes:
   postgres_data:
   mysql_data:
   redis_data:
   rabbitmq_data:
+  keycloak_data:

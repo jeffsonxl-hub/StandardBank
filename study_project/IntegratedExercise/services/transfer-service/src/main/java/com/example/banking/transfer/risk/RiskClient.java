@@ -10,6 +10,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Component
 public class RiskClient {
@@ -28,13 +29,13 @@ public class RiskClient {
                 .build();
     }
 
-    public void checkAllowed(BigDecimal amount, String currency) {
+    public void checkAllowed(UUID toAccountId, BigDecimal amount, String currency) {
         RiskCheckResponse response;
         try{
             response = restClient.post()
                     .uri("/internal/risk/check")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(new RiskCheckRequest(amount,currency))
+                    .body(new RiskCheckRequest(toAccountId,amount,currency))
                     .retrieve()
                     .body(RiskCheckResponse.class);
         }catch(RestClientException ex){

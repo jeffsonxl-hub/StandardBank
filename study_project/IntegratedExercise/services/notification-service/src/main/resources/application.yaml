@@ -1,0 +1,33 @@
+server:
+  address: 127.0.0.1
+  port: 8083
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: "jdbc:mysql://localhost:13306/notification_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+    username: notification_app
+    password: ${NOTIFICATION_DB_PASSWORD:12345678}
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: ${RABBITMQ_USER:banking_app}
+    password: ${RABBITMQ_PASSWORD:rabbit}
+    virtual-host: banking-lab
+    connection-timeout: 3s
+
+    listener:
+      simple:
+        auto-startup: true
+        acknowledge-mode: auto
+        prefetch: 1
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-retries: 2
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 5s
+

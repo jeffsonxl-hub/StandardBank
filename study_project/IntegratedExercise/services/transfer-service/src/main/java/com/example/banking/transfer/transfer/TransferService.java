@@ -2,6 +2,7 @@ package com.example.banking.transfer.transfer;
 
 import com.example.banking.transfer.account.AccountForTransfer;
 import com.example.banking.transfer.account.AccountRepository;
+import com.example.banking.transfer.outbox.OutboxRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,6 +22,7 @@ public class TransferService {
 
     private final TransferRepository transferRepository;
     private final AccountRepository accountRepository;
+    private final OutboxRepository outboxRepository;
 
     private final RiskClient riskClient;
     private final TransactionTemplate transactionTemplate;
@@ -28,10 +30,12 @@ public class TransferService {
     public TransferService(TransferRepository transferRepository,
                            AccountRepository accountRepository,
                            RiskClient riskClient,
-                           PlatformTransactionManager transactionManager) {
+                           PlatformTransactionManager transactionManager,
+                           OutboxRepository outboxRepository) {
         this.transferRepository = transferRepository;
         this.accountRepository = accountRepository;
         this.riskClient = riskClient;
+        this.outboxRepository = outboxRepository;
 
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.transactionTemplate.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -54,7 +58,7 @@ public class TransferService {
         validateBeforeTransfer(request);
 
         //call 风控微服务
-        riskClient.checkAllowed(request.amount(), request.currency());
+        riskClient.checkAllowed(request.toAccountId(),request.amount(), request.currency());
 
         //事务边界从这里开始
         return transactionTemplate.execute(
@@ -110,6 +114,10 @@ public class TransferService {
                 from.id(), from.balance().subtract(request.amount())
         );
         accountRepository.updateBalance(to.id(), destinationBalance);
+
+        //outbox
+        StoredTransfer storedTransfer = inserted.get();
+        outboxRepository.insertTransferCompleted(storedTransfer,to.ownerSub());
 
         return new TransferResult(toResponse(inserted.get()),true);
 
