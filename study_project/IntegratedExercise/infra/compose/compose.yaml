@@ -98,6 +98,27 @@ services:
     volumes:
       - keycloak_data:/opt/keycloak/data
 
+  kong:
+    image: kong:3.9.1-ubuntu
+    restart: unless-stopped
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/declarative/kong.yaml
+      KONG_PROXY_LISTEN: "0.0.0.0:8000"
+      KONG_ADMIN_LISTEN: "off"
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+    ports:
+      - "127.0.0.1:18000:8000"
+    volumes:
+      - ../kong/kong.yaml:/kong/declarative/kong.yaml:ro
+    healthcheck:
+      test: [ "CMD", "kong", "health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
 volumes:
   postgres_data:
   mysql_data:

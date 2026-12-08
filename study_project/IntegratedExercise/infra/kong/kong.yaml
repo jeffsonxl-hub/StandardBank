@@ -1,0 +1,23 @@
+_format_version: "3.0"
+
+services:
+  - name: transfer-service
+    url: http://host.docker.internal:8081
+    connect_timeout: 1000
+    read_timeout: 10000
+    write_timeout: 10000
+    retries: 0
+
+    routes:
+      - name: transfer-api
+        paths:
+          - /api/accounts
+          - /api/transfers
+        strip_path: false
+
+      - name: transfer-health
+        paths:
+          - /actuator/health
+        methods:
+          - GET
+        strip_path: false

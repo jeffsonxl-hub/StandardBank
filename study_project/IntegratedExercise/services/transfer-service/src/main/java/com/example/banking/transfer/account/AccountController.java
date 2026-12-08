@@ -1,6 +1,8 @@
 package com.example.banking.transfer.account;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,15 +22,17 @@ public class AccountController {
     }
 
     @GetMapping("/{id}")
-    public AccountResponse getAccount(@PathVariable("id") UUID id) {
-        return accountRepository.findById(id).orElseThrow(()-> new ResponseStatusException(
+    public AccountResponse getAccount(@PathVariable("id") UUID id,
+                                      @AuthenticationPrincipal Jwt jwt) {
+        return accountRepository.findById(id,jwt.getSubject()).orElseThrow(()-> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Account not found!"
         ));
     }
 
     @GetMapping("/{id}/balance")
-    public AccountBalanceResponse getBalance(@PathVariable("id") UUID id) {
-        return accountRepository.findBalanceById(id)
+    public AccountBalanceResponse getBalance(@PathVariable("id") UUID id,
+                                             @AuthenticationPrincipal Jwt jwt) {
+        return accountRepository.findBalanceById(id,jwt)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Account not found"

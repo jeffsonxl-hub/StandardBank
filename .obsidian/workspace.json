@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "RabbitMQ/RabbitMQ_Visual_Notes.md",
+                "file": "study_project/IntegratedExercise/docs/stage_05/stage_05_authentication_authorization_development_review.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "RabbitMQ_Visual_Notes"
+              "title": "stage_05_authentication_authorization_development_review"
             }
           }
         ]
@@ -190,6 +190,7 @@
   },
   "active": "14cfb105ef6b8d7b",
   "lastOpenFiles": [
+    "RabbitMQ/RabbitMQ_Visual_Notes.md",
     "study_project/IntegratedExercise/services/notification-service/src/main/java/com/example/banking/notification/message/TransferCompletedListener.java~",
     "study_project/IntegratedExercise/services/notification-service/src/main/java/com/example/banking/notification/message/TransferCompletedListener.java",
     "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationService.class",
@@ -200,10 +201,8 @@
     "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/NotificationServiceApplication.class",
     "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification",
     "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example",
     "Kafka/8. 分区路由与消息缓存.md",
     "Kafka/14. Kafka Stream.md",
-    "RabbitMQ/RabbitMQ_Visual_Notes.md",
     "RabbitMQ/RabbitMQ工作原理.md",
     "RabbitMQ/images/fig_26.png",
     "RabbitMQ/images/fig_25.png",

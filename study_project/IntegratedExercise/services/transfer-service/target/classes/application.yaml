@@ -19,6 +19,28 @@ spring:
     template:
       mandatory: true
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:18080/realms/banking-lab
+          audiences:
+            - transfer-service
+
+      client:
+        registration:
+          risk-client:
+            provider: keycloak
+            client-id: transfer-service
+            client-secret: ${TRANSFER_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+
+        provider:
+          keycloak:
+            token-uri: http://localhost:18080/realms/banking-lab/protocol/openid-connect/token
+
+
   datasource:
     url: jdbc:postgresql://localhost:15432/transfer_db
     username: transfer_app

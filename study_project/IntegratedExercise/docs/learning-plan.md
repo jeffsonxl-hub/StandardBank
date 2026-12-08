@@ -1,6 +1,6 @@
 # 银行微服务综合练习：任务计划与进度
 
-最后更新：2026-12-05。
+最后更新：2026-12-08。
 
 ## 执行方式
 
@@ -24,6 +24,12 @@
 | ⑧ Kubernetes | Deployment、Service、配置、Secret、存储、KIC | 同一套功能在本地 Kubernetes 中通过验证 |
 
 ## 当前进度
+
+2026-12-08 用户明确要求进入下一阶段，现开始⑥。第一步手动添加 Kong DB-less 声明式配置及 Compose 服务，代理到 Windows 上的 transfer-service（host.docker.internal:8081），仅暴露本机代理端口 18000，健康检查路由用于验证网络；微服务 JWT 校验保留，尚不启用网关 JWT 插件和限流。助手仅提供步骤及维护文档，不启动容器或修改业务代码。网关启动及路由尚待用户验证。
+
+第五阶段复习资料：[安全认证与授权开发流程回顾](stage_05/stage_05_authentication_authorization_development_review.md)，包含代码开发步骤、Keycloak 与 Spring 职责、用户和服务 JWT 调用图、principal 与 provider 配置引用、异常处理和验证清单。当前按用户要求回顾⑤，尚未执行⑥部署步骤。
+
+**最新阶段汇总：⑤核心用户与服务认证链路已由用户报告通过，下一主题进入⑥ Kong 网关入口。** 用户报告错误服务凭据并重启后转账返回 503 且余额不变，恢复真实凭据后相同请求首次 201、重放 200，余额只减少一次；结合此前用户身份转账授权、风控缺角色 403 及恢复 200，完成⑤主要学习闭环。助手未执行联调；历史未明确报告的单项验证仍保持待确认。⑥先采用 Kong DB-less 路由代理，保留微服务 JWT 验证；限流及网关认证随后逐步加入。标准 JWT 插件不能当作自动发现 Keycloak JWKS 的完整 OIDC 集成，需核对版本与插件能力后再决定网关校验方式；内部风控调用保持直连。
 
 以下完成情况依据用户在本聊天中的验证反馈，不代表助手重新执行了全部检查。
 
@@ -85,8 +91,23 @@ Outbox 发布采用至少一次投递：发布成功但数据库标记失败时�
 2. 创建 banking-lab realm、Alice/Bob 用户及学习客户端；用户登录采用 Authorization Code + PKCE，服务调用采用 Client Credentials。
    - 已指导手动获取 Access Token 和调用 UserInfo，用户未明确确认返回值，保留待确认。当前配置 banking-lab-cli 专属作用域中的 Audience mapper（Included Custom Audience: transfer-service；加入 Access Token，不加入 ID Token），重新登录后核对 aud；JWT 解码不等于验签。
 3. transfer-service 校验用户 JWT（签名、issuer、时效、audience），用 sub 替换固定 Alice 身份，并关联账户 owner_sub。
+   - 用户在 Postman OAuth 2.0 获取令牌指导后反馈 all work；明确记录为令牌获取流程已由用户报告正常，尚未逐项确认账户查询状态码。只读复核发现 TransferController 仍声明 Idemotency-Key（拼写错误），保留 local Profile 和未使用的固定身份常量；实际调用已使用 jwt.getSubject()。下一步手动修正请求头、清理旧固定身份入口标记，然后用 Alice 令牌验证正常转账、幂等重放和不能从 Bob 账户扣款。
+   - 最新反馈：用户报告账户详情与余额查询增加归属条件后编译通过；助手未执行编译或 HTTP 验证。下一步在 Keycloak 核对 Alice/Bob 用户 ID，手动关联本地预置账户 owner_sub，再获取新令牌进行认证授权联调。仅调整两个练习账户，不修改历史 Flyway 迁移、转账记录或已产生的事件。
+   - 用户报告 SecurityFilterChain 和转账控制器修改后的编译通过，尚未执行 HTTP 认证授权联调。当前指导为账户详情和余额查询增加 owner_sub SQL 条件，控制器从已认证 Jwt 传入 subject；查询不到（不存在或不属于本人）统一 404。先编译，再在下一步核对 Alice/Bob 实际 ID 并关联本地账户；不改历史 Flyway 迁移、转账幂等记录或旧事件身份。
+   - 2026-12-07 用户确认资源服务器依赖和 JWT 配置添加后编译通过。当前指导创建无状态 SecurityFilterChain，并将 TransferController 固定身份替换为 @AuthenticationPrincipal Jwt.getSubject()、修正 Idempotency-Key；本步只编译，账户归属关联和查询授权完成后再启动 HTTP 联调。助手未修改业务代码或运行编译。
    - Audience 阻塞已解除：控制台预览含 transfer-service 和 account，用户重新获取实际令牌后明确报告通过。此前提供 sub 为 07dfa160-f341-4d62-8375-a2cda263c8d7，仍需与 Alice 用户核对；JWT 解码不代表资源服务已验签。当前下一步手动添加 Boot 4.2 的 spring-boot-starter-security-oauth2-resource-server 依赖及 issuer-uri/audiences 配置，先编译；后续添加 SecurityFilterChain 并移除控制器固定身份，再启动联调。只读检查另发现请求头拼写 Idemotency-Key，后续统一修正为 Idempotency-Key；账户查询还缺归属校验，不能仅靠 authenticated 宣称授权完成。
 4. risk-service 校验服务令牌和所需权限；transfer-service 获取服务令牌调用风控，内部调用不经过外部 Kong。
+   - 用户明确报告完整链路按预期通过：Alice 请求首次转账 201、相同请求重放 200 且 transferId 相同，余额仅减少 1.00；以上为用户报告，助手未执行联调。下一步临时将 transfer-service 进程环境变量 TRANSFER_CLIENT_SECRET 设置为错误值并重启，清除内存服务令牌，以全新幂等键验证返回 503、数据库余额与记录不变；随后恢复真实 Secret、重启并以同一失败请求重试，确认可正常成功且只扣款一次。不修改 Keycloak 中真实 Secret。
+   - 只读确认 RiskClient 已获取服务令牌并设置 Bearer 请求头，TransferController 已使用正确的 Idempotency-Key；发现 catch 仍只捕获 RestClientException，OAuth2AuthorizationException 虽已导入但未捕获。当前指导先补齐异常映射，再手动编译、重启 transfer-service，以 Alice 用户令牌执行新幂等键的正常转账及重放，核对余额只扣一次；此完整服务身份链路尚未报告验证通过。
+   - 用户报告 OAuth2ClientConfig 弃用问题已修正，未明确提供编译输出，暂不独立宣称编译通过。当前手动接入 RiskClient：注入 OAuth2AuthorizedClientManager，以 risk-client 注册和固定 transfer-service principal 获取可复用的服务令牌，设置 Bearer 请求头；OAuth2 获取失败及 HTTP 调用失败统一映射 503，原有风控拒绝 422 和超时保持不变。完成后先编译，再验证真实转账链路。
+   - 当前阻塞：用户截图显示 OAuth2ClientConfig 的 messageConverters(Consumer) 和 defaultStatusHandler(ResponseErrorHandler) 弃用提示，尚非编译失败证据。已核对新版 API，指导改为 configureMessageConverters（禁用默认转换器并添加表单及 OAuth2 响应转换器）与双参数 defaultStatusHandler，复用 OAuth2ErrorResponseErrorHandler.handleError；待用户修改并编译确认。
+   - 只读确认 transfer-service 已添加 risk-client 注册配置；用户要求继续，但未明确报告上轮编译结果。当前手动创建 OAuth2ClientConfig：显式 Client Credentials provider、服务级 AuthorizedClientServiceOAuth2AuthorizedClientManager、令牌端点连接 1 秒/读取 2 秒超时；先编译，后续再注入 RiskClient 并将令牌获取错误映射为 503。现有配置与源码的存在不等同于运行验证通过。
+   - 用户明确报告缺少 risk.check 返回 403、恢复角色并重新获取令牌返回 200 的验证正常；此为用户报告，助手未执行联调。下一步给 transfer-service 添加 Spring OAuth2 Client 依赖与 Client Credentials 注册配置，Client Secret 通过 TRANSFER_CLIENT_SECRET 环境变量提供，先编译；随后使用面向服务调用的 AuthorizedClientServiceOAuth2AuthorizedClientManager 获取和复用服务令牌，并接入 RiskClient，保留现有 HTTP 超时和失败不扣款行为。
+   - 已指导重启 risk-service 并通过 Postman 验证无令牌 401、合法服务令牌 200、Alice 令牌因 audience 不符而 401；用户要求继续，尚未明确逐项报告结果，以上暂记为待确认。当前下一步暂时移除 transfer-service 服务账户的 risk.check 角色，保留显式 risk-service audience mapper，重新获取令牌验证 403，然后恢复角色并重新获取令牌确认 200；旧令牌中的角色不会因移除分配而自动改变。
+   - 用户报告 risk-service 资源服务器依赖与 issuer-uri/audiences 配置编译通过；助手未运行编译。当前下一步手动新增 SecurityConfig，提取 resource_access.risk-service.roles 中的 risk.check 为 GrantedAuthority，仅允许具备该权限的 POST /internal/risk/check，放行健康检查并拒绝其他入口；本步先编译，接口认证及调用方携带令牌仍待联调。
+   - 用户已提供 Client Credentials 响应，令牌 payload 包含 aud=[risk-service, account]、azp=transfer-service 和 resource_access.risk-service.roles=[risk.check]；已核对声明内容，尚未验签或验证接口授权。当前手动步骤为给 risk-service 添加资源服务器依赖、issuer-uri 与 audiences 配置，先编译；随后添加角色映射和 SecurityFilterChain，再联调 401/403/200。服务调用方尚未自动获取令牌，暂不重启启用新认证配置的风控服务。
+   - 已指导创建 transfer-service 机密客户端并通过 Postman Client Credentials 获取令牌；用户要求继续，未明确提供本步响应结果，暂不记为验证通过。当前指导创建 risk-service 客户端及 risk.check 客户端角色，赋给 transfer-service 服务账户，在其 dedicated scope 配置 risk-service Audience；重新获取令牌核对 aud 和 resource_access.risk-service.roles。尚未启用风控接口认证。
+   - 用户报告本轮转账授权验证全部正常：Alice 正常转账首次 201、相同请求重放 200 且只扣款一次；Alice 尝试从 Bob 账户扣款返回 403，余额不变。以上为用户报告，助手未执行联调。下一步在 Keycloak 创建 risk-service 资源客户端和 transfer-service 机密客户端，采用 Client Credentials，并配置服务令牌的目标 audience 与风控调用权限；本步不提前启用 risk-service JWT 校验，避免中断尚未接入服务令牌的调用。
 5. 验证无令牌和错误令牌被拒绝、用户不能操作他人账户、无合法服务令牌不能调用风控。
 
 ## 架构边界

@@ -5,3 +5,11 @@ server:
 spring:
   application:
     name: risk-service
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:18080/realms/banking-lab
+          audiences:
+            - risk-service

@@ -1,6 +1,7 @@
 package com.example.banking.transfer.account;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -16,11 +17,11 @@ public class AccountRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    public Optional<AccountResponse> findById(UUID id) {
+    public Optional<AccountResponse> findById(UUID id,String ownerSub) {
         String sql = """
                 SELECT id, display_name, currency, status
                 FROM account
-                WHERE id = ?
+                WHERE id = ? AND owner_sub = ?;
                 """;
         return jdbcTemplate.query(
                 sql,
@@ -30,7 +31,7 @@ public class AccountRepository {
                         rs.getString("currency"),
                         rs.getString("status")
                 ),
-                id
+                id, ownerSub
         ).stream().findFirst();
     }
 
@@ -70,11 +71,11 @@ public class AccountRepository {
         jdbcTemplate.update(sql, balance, accountId);
     }
 
-    public Optional<AccountBalanceResponse> findBalanceById(UUID id) {
+    public Optional<AccountBalanceResponse> findBalanceById(UUID id, Jwt jwt) {
         String sql = """
             SELECT id, balance, currency
             FROM account
-            WHERE id = ?
+            WHERE id = ? AND owner_sub = ?;
             """;
 
         return jdbcTemplate.query(
@@ -84,7 +85,7 @@ public class AccountRepository {
                         rs.getBigDecimal("balance").toPlainString(),
                         rs.getString("currency")
                 ),
-                id
+                id, jwt.getSubject()
         ).stream().findFirst();
     }
 }
