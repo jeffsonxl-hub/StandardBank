@@ -25,9 +25,68 @@
 
 ## 当前进度
 
+### 2026-12-08 原始设计覆盖核对
+
+对照原始设计与当前源码，只读检查发现以下缺口；本次未修改业务代码、运行服务或测试，也未擅自改变执行顺序。
+
+- 已遗漏的功能：账户基础信息 Redis 缓存（TTL 60 秒、数据库归属校验、故障回源，余额不缓存）；GET /api/transfers/{id} 的本人转出记录查询；GET /api/notifications 的本人分页通知查询及 JWT 认证、通知 audience、Kong 路由配套。通知消费入库已完成，不等于查询闭环已完成。
+- 实施可复现性待补：当前未见 Maven Wrapper、统一启动/请求示例，以及 Keycloak Realm、RabbitMQ 死信配置的导出或初始化文件；Compose 现有卷能保留手工配置，不等于空卷环境能从仓库完整恢复。Keycloak 仍为 start-dev 且使用自身数据卷，未按原设计接入独立 PostgreSQL keycloak_db。
+- 授权细节待核对：risk-service 当前校验 JWT 与 risk.check 角色，但未见显式调用客户端身份（如 azp）的限制；原设计要求服务身份与权限均匹配。不要将仅角色检查描述为显式锁定 transfer-service 调用方。
+- 验证待补：风控读取超时、并发同键/不同转账、入账失败回滚、RabbitMQ 停机后的 Outbox 恢复、JWT 过期/错误 issuer 等尚无逐项明确通过记录；新增缓存/查询接口还需对应降级与越权验证。
+- 设计与实现差异待对齐：原设计通知给转出方，当前 recipientSub 使用收款账户 ownerSub；错误体采用 Problem Details，未统一原设计 code/message/requestId；幂等键未限制原设计 ASCII 字符集。需明确保留当前选择还是调整，不应全部机械视作缺陷。AUTO 确认配合事务提交顺序、5 秒扫描等已有实现选择也不应自动回退到原草案。
+- ⑧ Kubernetes 尚未开始，属于后续计划而非遗漏。建议在迁移前补 Redis、通知查询与转账详情查询，再处理配置可复现性和关键验证；调整阶段顺序需用户确认。
+
+### 阶段复习资料与历史进度
+
+第二阶段复习资料：[转账功能回顾](practise%20recap/stage_02_transfer_function_review.md)，包含转账流程图、表约束、账户锁、幂等 SQL 与参数比对、HTTP 状态、关键配置及验证记录；区分②逻辑与后续风控、Outbox、JWT 扩展。
+
+第三阶段复习资料：[同步风控调用回顾](practise%20recap/stage_03_synchronous_risk_call_review.md)，包含调用时序图、请求与规则代码、RestClient 超时及错误映射、事务边界、配置和验证记录；区分③原始逻辑与⑤后续认证扩展。
+
+第四阶段复习资料：[异步通知回顾](practise%20recap/stage_04_async_notification_review.md)，仅覆盖 Stage ④：架构图、实施步骤、Outbox 与消费端关键代码、重试与死信配置、验证结果及排错要点。
+
+第七阶段复习资料：[容器化联调回顾](practise%20recap/stage_07_containerization_integration_review.md)，包含逐步实施过程、Dockerfile 与构建配置、容器网络和 JWT 地址、认证时序图、异步通知及整体架构图、验证结果和修改后的操作方式。
+
+**⑦容器化联调已完成（用户报告）。** 用户在最终确认中报告移除 18081/18082 临时映射后的网关链路，以及整套 Compose 停止再启动后的数据与功能恢复均符合预期。结合此前三个应用镜像、服务间认证调用、转账幂等、异步通知入库和 Kong 容器上游验证，达到⑦完成标志。助手未执行启动或测试，未独立复验。下一阶段为⑧ Kubernetes；先核对 Docker Desktop 本地 Kubernetes 的可用性、kubectl 上下文和节点状态，再逐步迁移配置与工作负载，尚未执行⑧操作。
+
+⑦用户报告 Kong 上游迁移及经 18000 的完整验证均已完成，包括认证、转账与重放、余额只扣一次和通知入库；以上为用户报告，助手未执行联调。下一步手动移除 transfer-service 的 18081:8081 和 risk-service 的 18082:8082 临时 ports 映射，重建相关容器并重启 Kong，验证直接访问端口关闭、网关账户查询及全新转账仍成功。随后再验证整套 Compose 停止/启动，不删除持久卷；⑦最终收尾尚待完成。
+
+⑦用户报告通知容器及上一组异步通知验证正常，助手未执行联调；只读确认 Compose 已包含三个应用服务。下一步由用户将 Kong 上游从 host.docker.internal:8081 改为 transfer-service:8081，解析配置并重启 Kong，经 18000 验证认证、转账重放及通知入库。网关迁移尚待验证，18081/18082 临时宿主机映射暂时保留，后续收口。
+
+⑦下一步接入 notification-service 容器：助手只读确认 Dockerfile 仍将 JAR 复制为 app.tar，监听器要求 local Profile，数据库及 RabbitMQ 默认指向 localhost。由用户修正文件名并重建镜像，Compose 设置 mysql:3306、rabbitmq、local Profile，数据库密码复用 MYSQL_PASSWORD 映射到 NOTIFICATION_DB_PASSWORD；停止 Windows 通知实例，启动容器并通过全新转账及 MySQL 通知记录验证。用户尚未明确反馈上一组容器转账验证，仍待确认。
+
+⑦下一项验证：通过 localhost:18081 使用 Alice Token 发起 1.00 CNY 转账，验证转账容器自动向 Keycloak 获取服务 Token 并直连风控容器；原样重放应返回 200、transferId 相同且余额仅扣一次。用户仅要求继续，尚未明确报告转账容器健康检查及账户查询结果，本次不记为通过。通知容器和 Kong 上游迁移仍未完成。
+
+⑦用户报告改用 transfer-service 的 client_credentials Token 调用风控容器成功；助手未执行验证。Alice Token 的 audience 不含 risk-service，不适用于此接口。下一步由用户修正 transfer-service Dockerfile 仍存在的 app.tar 目标名并重建镜像，在 Compose 接入 PostgreSQL、RabbitMQ、Keycloak 和 risk-service，临时映射 18081 验证转账容器。Kong 上游尚未迁移，端到端转账仍待验证。
+
+⑦风控容器启动受阻：用户报告 Unable to access jarfile /app/app.jar；助手只读检查发现 risk-service Dockerfile 的 COPY 目标为 app.tar，而 ENTRYPOINT 读取 /app/app.jar。下一步由用户手动修正为 app.jar、重新构建风控镜像并重建容器，启动及 JWT 验证仍待确认。
+
+⑦用户已提供三个 banking-lab 应用镜像的列表，镜像构建成功由用户报告。下一步手动固定 Keycloak KC_HOSTNAME=http://localhost:18080，启动 risk-service 容器，覆盖 SERVER_ADDRESS=0.0.0.0、使用 keycloak:8080 的 jwk-set-uri 并保留 localhost:18080 issuer 校验；临时映射 18082 便于 Postman 验证。镜像构建成功不代表容器启动或 JWT 联调通过，当前均待验证。
+
+⑦打包：用户报告 mvn -DskipTests package 为 BUILD SUCCESS；助手只读确认三个 target 目录的 JAR 存在，未执行构建或测试。下一步由用户为三个服务各创建相同的运行时 Dockerfile（Java 17 JRE、非 root 用户、复制本地已打包 JAR）和 .dockerignore，以服务目录为构建上下文分别构建 banking-lab/*:local 镜像；暂不运行应用容器，容器网络和认证地址后续配置。
+
+当前进入⑦容器化联调。先由用户在根目录执行 mvn -DskipTests package，生成三个 Spring Boot 可执行 JAR；随后创建 Dockerfile、构建镜像，再配置完整 Compose 及容器网络地址，重点区分 Keycloak issuer 与容器内访问地址。此打包步骤不运行集成测试，不代表测试通过；助手未执行构建、修改业务代码或启动服务。打包结果待用户反馈。
+
+第六阶段复习资料：[Kong 网关接入流程回顾](practise%20recap/stage_06_kong_gateway_adoption_review.md)。按用户要求原样保存聊天总结，包含逐步配置说明、验证结果、JWT 流程图、完整调用时序图和职责边界。
+
+⑥核心闭环已由用户明确报告通过：启用 Kong JWT 和限流后，最终转账首次 201、原样重放 200 且 transferId 相同、余额仅减少 1.00。结合此前路由健康检查、独立 JWT 拦截对照和限流 429/恢复验证，完成⑥主要练习。以上为用户报告，助手未执行联调。按用户要求先总结⑥接入步骤及架构，再进入⑦，暂不执行容器化操作。当前限制包括：本机仍可直连 8081、标准 JWT 插件公钥手动维护及不检查 audience、限流为单节点/IP 维度；后端继续负责完整 JWT 和业务授权。
+
+⑥限流：用户报告 IP/local 每分钟 5 次限流验证正常（超限 429、窗口恢复），助手未执行联调。当前收尾步骤：将演示阈值提高为每分钟 60 次并重新加载 Kong，再使用 Alice JWT、全新幂等键经网关发起转账和重放，确认启用 JWT 与限流后的完整链路 201/200、余额只扣一次。此前网关转账步骤未明确单独反馈，本次仍待用户验证；完成后进入⑦应用容器化。
+
+⑥最新验证：用户明确报告网关独立认证对照符合预期：transfer-service 停止时，无令牌/非法令牌为 401，有效用户令牌因上游不可达返回 502/503；恢复后有效请求为 200。助手未执行验证。下一步在 transfer-api 添加 rate-limiting 插件，以 IP 为维度、local 策略、每分钟 5 次，使用只读账户请求验证 429 与下一分钟恢复；同一路由下接口共享配额，当前是单 Kong 节点限流，不是按 JWT sub 的用户限流。
+
+⑥当前：只读确认 kong.yaml 已添加 RS256 credential 和 transfer-api 的 JWT 插件，用户未明确提供 parse 或认证响应结果，仍待运行验证。下一步暂时停止 Windows transfer-service，保持 Kong 与 Keycloak 运行：无令牌/非法令牌访问网关应为 401，有效 Alice 令牌应通过网关认证后因上游停机得到 502/503；再恢复 transfer-service，验证有效令牌返回 200。该对照用于证明认证拦截发生在网关，不修改业务数据。
+
+⑥最新：用户报告已保存 Keycloak 公钥，助手只读确认 PEM 文件存在（未验证密钥匹配或内容有效性）。当前手动步骤为在 Kong 声明文件顶层添加 banking-lab-issuer Consumer、RS256 JWT credential（key 为完整 Realm issuer，rsa_public_key 内嵌 PEM），在 transfer-api 路由启用 jwt 插件，验证 exp、仅从 Authorization 读取令牌。随后 parse 校验并重启 Kong；接口及网关拦截效果尚待验证。公钥文件不会被 Kong 自动引用，需将内容复制到声明配置。
+
+⑥下一步开始 Kong 标准 JWT 插件配置，先由用户在 Keycloak banking-lab Realm settings → Keys 核对签名算法 RS256 并取得当前签名公钥，保存到 infra/kong/keycloak-public-key.pem。此前经 Kong 转账及重放已给出步骤，用户要求继续但未明确逐项结果，仍保留待确认。随后以 Realm 为信任来源配置 Kong Consumer/JWT credential，插件只挂 transfer-api 路由；保留后端 audience 和业务授权检查。公钥手动配置不具备自动 JWKS 密钥轮换能力。
+
+⑥当前步骤：已指导经 Kong 查询账户的无令牌 401、本人 200 和他人 404；用户要求继续，未明确提供逐项结果，暂不记为全部验证通过。下一步经 localhost:18000/api/transfers 使用 Alice JWT 和全新 Idempotency-Key，验证首次 201、原样重放 200、transferId 一致及余额只扣一次。风控保持内部直连，Kong 尚未启用认证插件和限流。
+
+⑥最新反馈：用户报告 Kong 启动及通过 localhost:18000/actuator/health 代理到 transfer-service 的健康检查正常；以上为用户报告，助手未执行验证。下一步通过 Kong 访问账户接口：无令牌 401，Alice 有效令牌查询本人账户 200、查询 Bob 账户 404。此时 Kong 尚未配置 JWT 插件，401 和账户归属授权来自 transfer-service，不能描述为网关已验签。
+
 2026-12-08 用户明确要求进入下一阶段，现开始⑥。第一步手动添加 Kong DB-less 声明式配置及 Compose 服务，代理到 Windows 上的 transfer-service（host.docker.internal:8081），仅暴露本机代理端口 18000，健康检查路由用于验证网络；微服务 JWT 校验保留，尚不启用网关 JWT 插件和限流。助手仅提供步骤及维护文档，不启动容器或修改业务代码。网关启动及路由尚待用户验证。
 
-第五阶段复习资料：[安全认证与授权开发流程回顾](stage_05/stage_05_authentication_authorization_development_review.md)，包含代码开发步骤、Keycloak 与 Spring 职责、用户和服务 JWT 调用图、principal 与 provider 配置引用、异常处理和验证清单。当前按用户要求回顾⑤，尚未执行⑥部署步骤。
+第五阶段复习资料：[安全认证与授权开发流程回顾](practise%20recap/stage_05_authentication_authorization_development_review.md)，包含代码开发步骤、Keycloak 与 Spring 职责、用户和服务 JWT 调用图、principal 与 provider 配置引用、异常处理和验证清单。当前按用户要求回顾⑤，尚未执行⑥部署步骤。
 
 **最新阶段汇总：⑤核心用户与服务认证链路已由用户报告通过，下一主题进入⑥ Kong 网关入口。** 用户报告错误服务凭据并重启后转账返回 503 且余额不变，恢复真实凭据后相同请求首次 201、重放 200，余额只减少一次；结合此前用户身份转账授权、风控缺角色 403 及恢复 200，完成⑤主要学习闭环。助手未执行联调；历史未明确报告的单项验证仍保持待确认。⑥先采用 Kong DB-less 路由代理，保留微服务 JWT 验证；限流及网关认证随后逐步加入。标准 JWT 插件不能当作自动发现 Keycloak JWKS 的完整 OIDC 集成，需核对版本与插件能力后再决定网关校验方式；内部风控调用保持直连。
 

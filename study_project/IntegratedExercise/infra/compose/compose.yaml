@@ -93,6 +93,7 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?请设置Keycloak管理员用户名}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?请设置Keycloak管理员密码}
+      KC_HOSTNAME: http://localhost:18080
     ports:
       - "127.0.0.1:18080:8080"
     volumes:
@@ -118,6 +119,68 @@ services:
       timeout: 5s
       retries: 12
       start_period: 20s
+
+  risk-service:
+    image: banking-lab/risk-service:local
+    restart: unless-stopped
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:18080/realms/banking-lab
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/banking-lab/protocol/openid-connect/certs
+    depends_on:
+      keycloak:
+        condition: service_started
+
+  transfer-service:
+    image: banking-lab/transfer-service:local
+    restart: unless-stopped
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_PROFILES_ACTIVE: local
+
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/transfer_db
+      SPRING_DATASOURCE_USERNAME: transfer_app
+      TRANSFER_DB_PASSWORD: ${TRANSFER_DB_PASSWORD:?请设置转账数据库密码}
+
+      SPRING_RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:?请设置RabbitMQ用户}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?请设置RabbitMQ密码}
+
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: http://localhost:18080/realms/banking-lab
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/banking-lab/protocol/openid-connect/certs
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_TOKENURI: http://keycloak:8080/realms/banking-lab/protocol/openid-connect/token
+      TRANSFER_CLIENT_SECRET: ${TRANSFER_CLIENT_SECRET:?请设置转账客户端Secret}
+
+      RISK_BASE_URL: http://risk-service:8082
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      risk-service:
+        condition: service_started
+
+  notification-service:
+    image: banking-lab/notification-service:local
+    restart: unless-stopped
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_PROFILES_ACTIVE: local
+
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/notification_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+      SPRING_DATASOURCE_USERNAME: notification_app
+      NOTIFICATION_DB_PASSWORD: ${MYSQL_PASSWORD:?请设置MySQL应用密码}
+
+      SPRING_RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:?请设置RabbitMQ用户}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?请设置RabbitMQ密码}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
 volumes:
   postgres_data:
