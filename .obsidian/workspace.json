@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "study_project/IntegratedExercise/docs/practise recap/stage_02_transfer_function_review.md",
+                "file": "RabbitMQ/RabbitMQ_Visual_Notes.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "stage_02_transfer_function_review"
+              "title": "RabbitMQ_Visual_Notes"
             }
           }
         ]
@@ -190,34 +190,37 @@
   },
   "active": "14cfb105ef6b8d7b",
   "lastOpenFiles": [
-    "study_project/IntegratedExercise/docs/practise recap/stage_04_async_notification_review.md",
+    "study_project/IntegratedExercise/infra/k8s/15_keycloak.yaml",
+    "study_project/IntegratedExercise/infra/k8s/keycloak-import/create-secret-with-import-data",
+    "study_project/IntegratedExercise/infra/k8s/keycloak-import/keycloak-export-command",
+    "study_project/IntegratedExercise/infra/k8s/14_keycloak-pvc.yaml",
+    "study_project/IntegratedExercise/infra/k8s/13_keycloak-secret.local.yaml",
+    "study_project/IntegratedExercise/infra/k8s/13_keycloak_secret.local.yaml",
+    "study_project/IntegratedExercise/infra/k8s/keycloak-import/banking-lab-realm.json",
+    "study_project/IntegratedExercise/infra/k8s/keycloak-import",
+    "RabbitMQ/RabbitMQ工作原理.md",
+    "RabbitMQ/RabbitMQ_Visual_Notes.md",
+    "study_project/IntegratedExercise/infra/k8s/04_postgres-init-configMap.yaml",
+    "study_project/IntegratedExercise/infra/k8s/12_rabbitmq-definitions-configMap.yaml",
+    "study_project/IntegratedExercise/infra/k8s/12_rabbitmq-definitions.yaml",
+    "RabbitMQ/images/fig_08.png",
+    "RabbitMQ/images/fig_06.png",
+    "RabbitMQ/images/fig_05.png",
+    "RabbitMQ/images/fig_01.png",
+    "Kubernetes/Kubernetes_Study_Guide.md",
+    "Kubernetes/Kubernetes_Backend_Technical_Lead_Study_Guide.md",
     "study_project/IntegratedExercise/docs/practise recap/stage_02_transfer_function_review.md",
+    "study_project/IntegratedExercise/docs/practise recap/stage_04_async_notification_review.md",
     "study_project/IntegratedExercise/docs/practise recap/stage_03_synchronous_risk_call_review.md",
     "study_project/IntegratedExercise/docs/practise recap/stage_07_containerization_integration_review.md",
-    "RabbitMQ/RabbitMQ_Visual_Notes.md",
-    "study_project/IntegratedExercise/services/notification-service/src/main/java/com/example/banking/notification/message/TransferCompletedListener.java~",
-    "study_project/IntegratedExercise/services/notification-service/src/main/java/com/example/banking/notification/message/TransferCompletedListener.java",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationService.class",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/message/TransferCompletedEvent.class",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/message",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationRepository.class",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/NotificationServiceApplication.class",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification",
-    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking",
     "Kafka/8. 分区路由与消息缓存.md",
     "Kafka/14. Kafka Stream.md",
-    "RabbitMQ/RabbitMQ工作原理.md",
     "RabbitMQ/images/fig_26.png",
     "RabbitMQ/images/fig_25.png",
     "RabbitMQ/images/fig_24.png",
     "RabbitMQ/images/fig_23.png",
     "RabbitMQ/images/fig_22.png",
     "RabbitMQ/images/fig_21.png",
-    "RabbitMQ/images/fig_20.png",
-    "RabbitMQ/images/fig_19.png",
-    "RabbitMQ/images/fig_18.png",
-    "RabbitMQ/images/fig_17.png",
     "RabbitMQ/RabbitMQ_Study_Notes.md",
     "Redis/16. Redisson 分布式锁Diagram表示.md",
     "study_project/IntegratedExercise/docs/stage.md",
@@ -232,9 +235,6 @@
     "study_project/IntegratedExercise/AGENTS.md",
     "Java Core/Thread.md",
     "Java Core/Thread -- avoid DeadLock.md",
-    "Java Core/gRPC.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/dom.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/bcel.md",
-    "study_project/Java_study/src/main/java/com/kuiliu/study/day2/oracleJdk-27/legal/java.xml/jcup.md"
+    "Java Core/gRPC.md"
   ]
 }

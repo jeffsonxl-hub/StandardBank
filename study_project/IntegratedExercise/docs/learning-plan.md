@@ -1,6 +1,6 @@
 # 银行微服务综合练习：任务计划与进度
 
-最后更新：2026-12-08。
+最后更新：2026-12-09。
 
 ## 执行方式
 
@@ -21,9 +21,76 @@
 | ⑤ 身份认证 | Keycloak、用户身份、服务身份 | 用户不能操作他人账户；无服务令牌不能调用风控 |
 | ⑥ 网关入口 | Kong 路由、JWT 插件、限流 | 用户统一通过 Kong 访问，内部风控调用不经过 Kong |
 | ⑦ 容器化联调 | 三个应用镜像、完整 Compose | 整套系统可通过 Compose 启动和验证 |
-| ⑧ Kubernetes | Deployment、Service、配置、Secret、存储、KIC | 同一套功能在本地 Kubernetes 中通过验证 |
+| ⑧ Kubernetes | Deployment、Service、配置、Secret、存储、KIC、Helm | 同一套功能在本地 Kubernetes 中通过验证；完成 KIC Chart 使用及风控最小 Chart 实验 |
 
 ## 当前进度
+
+**2026-12-09 会话暂停，用户计划明天继续。** 当前指导停在 15_keycloak.yaml：创建 Keycloak StatefulSet/Service、导入 Realm、将本机 18080 转发到 Kubernetes，检查 issuer、客户端、角色和 Alice/Bob ID。尚未收到本步执行结果，不能记为验证通过。下次先确认这些结果及所需端口转发是否仍在运行，再用 Postman 获取新的 Alice 用户 Token 和 transfer-service 服务 Token，核对 audience/角色、客户端 Secret；随后继续业务应用迁移。助手未停止任何服务，未创建定时提醒；⑧结束后仍须返回遗漏项清单。
+
+⑧下一步创建 15_keycloak.yaml：Headless Service keycloak:8080、单副本 StatefulSet keycloak，镜像26.8.2，start-dev --import-realm、KC_DB=dev-file、KC_HOSTNAME=http://localhost:18080；引用管理员 Secret、Realm 导入 Secret、keycloak-data PVC，Pod fsGroup=1000。startup/readiness 请求 banking-lab OIDC discovery，保证 Realm 可访问后 Ready。用户停止 Compose keycloak 后将 K8s Service 18080:8080 端口转发，检查 issuer、Realm、客户端和 Alice/Bob ID；导入/身份结果待反馈，后续仍需核对客户端 Secret 与签名公钥。
+
+⑧Keycloak 凭据/存储准备：助手仅确认本地 keycloak-import/banking-lab-realm.json 存在，未读取敏感内容或验证导出。由用户创建 13_keycloak-secret.local.yaml（keycloak-secret，admin-username/admin-password）、14_keycloak-pvc.yaml（keycloak-data，standard/RWO/2Gi），并用 kubectl create secret generic keycloak-realm-import --from-file=banking-lab-realm.json=... 保存 Realm 导出；导出文件须小于 1MiB，否则另行设计。后续保持单实例 start-dev+持久卷的学习配置，挂载 Secret 到导入目录；并非生产数据库或高可用方案。apply/Secret 创建结果待反馈。
+
+⑧下一步迁移 Keycloak 前先离线导出 Compose 的 banking-lab Realm：由用户先在 infra/k8s/.gitignore 排除 keycloak-import/，停止 Compose keycloak，复用其数据卷运行 export --db=dev-file --realm banking-lab --users realm_file --dir /opt/keycloak/data/export，再从原容器复制 banking-lab-realm.json 到本地排除目录，检查 Alice/Bob 用户 ID，恢复原 Keycloak。导出包含敏感凭据，不读取或提交内容；不能用管理界面部分导出替代。后续新库导入后须核对 sub、Client Secret、签名公钥，并映射预置账户 owner_sub。RabbitMQ 策略导入实际结果仍待明确反馈。
+
+⑧下一步 12_rabbitmq-definitions.yaml：ConfigMap 保存可提交的 definitions.json（正常/DLX direct 交换机、两个 quorum 队列及绑定、精确匹配通知队列的 notification-dead-letter 策略：DLX、failed 路由、at-least-once、reject-publish）。挂载到 11_rabbitmq.yaml，等待滚动更新后由用户显式 rabbitmqctl import_definitions，再检查队列/绑定/策略。该步骤不包含密码，不自动导入；ConfigMap 更新本身不会应用 Broker 配置，空卷恢复须在用户/vhost 初始化后重新执行导入。应用正常拓扑声明与 definitions 保持一致；实际导入及消息死信效果待验证。
+
+⑧下一步创建 11_rabbitmq.yaml：Headless Service rabbitmq（5672/15672）、单副本 StatefulSet rabbitmq（rabbitmq:4.4.1-management-alpine），固定 RABBITMQ_NODENAME=rabbit@rabbitmq-0，引用 rabbitmq-secret 并初始化 banking-lab vhost，挂载 rabbitmq-data PVC。startup 使用 check_running、readiness TCP 5672，不配置激进 liveness。手动验证 Ready/Bound、vhost/权限及通过本地 25672 端口转发访问管理界面；死信策略仍待后续恢复，尚不能认为消息链路完成。
+
+⑧下一步 RabbitMQ 凭据与存储：用户要求继续，MySQL 部署/登录结果尚未明确反馈，不记为已验证通过。由用户创建 09_rabbitmq-secret.local.yaml（rabbitmq-secret，username/password，用户名 banking_app）和 10_rabbitmq-pvc.yaml（rabbitmq-data，standard，ReadWriteOnce，2Gi），apply 后检查 Secret 元数据及 PVC。后续 StatefulSet 需固定节点身份、创建 banking-lab vhost 并恢复死信策略；Compose 配置不自动迁移。生产凭据与策略收敛非本步完成。
+
+⑧下一步创建 08_mysql.yaml：Headless Service mysql 和单副本 StatefulSet mysql，镜像 mysql:8.4.13，挂载 mysql-data PVC 到 /var/lib/mysql，引用 mysql-secret 的两个密码。通过 MYSQL_DATABASE/USER/PASSWORD 初始化 notification_db 与 notification_app；startup TCP 探针、readiness 使用应用凭据执行 SELECT 1。用户手动 apply 后检查 mysql-0 Ready、PVC Bound，并通过 Service 名 mysql 登录验证；文件存在不等于集群已创建，以上结果仍待反馈。
+
+⑧转入 MySQL 凭据和存储准备：用户要求继续，未明确反馈 PostgreSQL Pod 替换及数据保留结果，仍待确认。下一步由用户创建 06_mysql-secret.local.yaml（mysql-secret，root-password、notification-password）和 07_mysql-pvc.yaml（mysql-data，standard，ReadWriteOnce，2Gi），分别 apply，describe Secret/get PVC 验证；PVC 在数据库 Pod 创建前 Pending 为预期。随后创建 MySQL Service/StatefulSet，使用官方镜像初始化 notification_db 与 notification_app。
+
+⑧下一项手动验证 PostgreSQL 持久化与 Service DNS：在 postgres-0 内以 transfer_app 通过主机名 postgres 登录 transfer_db，创建独立 learning_storage_probe 表并插入固定记录；删除单个 postgres-0 Pod（不删除 StatefulSet/PVC），等待新 Pod Ready 后再次查询。验证数据库 Pod 重建、Service 寻址与 PVC 数据保留；尚未收到实际结果，不将数据库部署或持久化记为通过。该练习表不替代 Flyway 业务迁移。
+
+⑧下一步由用户创建 05_postgres.yaml（Headless Service postgres 与单副本 StatefulSet postgres，镜像 postgres:16.16），引用既有 Secret、postgres-init ConfigMap 与 postgres-data PVC。POSTGRES_DB=postgres，由脚本单独创建 transfer_db；PGDATA 使用挂载卷内 pgdata 子目录，探针通过 TCP pg_isready 检查。apply 后验证 postgres-0 Ready、PVC Bound 及 transfer_app 密码登录 transfer_db。仍为待执行指导，助手未部署；仅用于单实例学习，不扩容数据库副本。
+
+⑧文件命名约定（用户授权整理）：infra/k8s 中现有四个 YAML 按练习顺序加两位序号：01_namespace.yaml、02_postgres-secret.local.yaml、03_postgres-pvc.yaml、04_postgres-init.yaml；后续从 05_ 继续。仅重命名文件，未修改资源内容、读取密码或操作集群；同步更新本文引用。序号便于学习与查看，不代表 Kubernetes 会等待前一个资源就绪；仍逐步 apply 并验证。*.local.yaml 的忽略规则继续适用。
+
+⑧下一步准备 PostgreSQL 初始化 ConfigMap：由用户创建 04_postgres-init.yaml，包含 01-create-transfer.sh，使用 psql 创建独立 transfer_app 登录角色及其拥有的 transfer_db，密码由后续 Pod 环境变量 TRANSFER_DB_PASSWORD 提供（来源 postgres-secret/transfer-password）。当前仅创建 ConfigMap，不执行脚本；后续挂载 /docker-entrypoint-initdb.d，首次空数据目录初始化时执行。PVC/Secret 实际状态未独立验证，数据库工作负载尚未创建。
+
+⑧当前推进 PostgreSQL PVC：用户要求继续，但尚未提供 Secret 验证输出，不将其记为独立验证通过。由用户创建 03_postgres-pvc.yaml（banking-lab/postgres-data，standard，ReadWriteOnce，2Gi），apply 后检查 PVC 与事件；因 WaitForFirstConsumer，在数据库 Pod 创建前 Pending 为预期状态。下一步再创建初始化配置与 PostgreSQL StatefulSet/Service。
+
+⑧用户回应 yes 并要求继续，按其反馈推进 Namespace 后续步骤，助手未查询集群验证。当前手动练习：创建 infra/k8s/.gitignore 排除 *.local.yaml，创建 02_postgres-secret.local.yaml（postgres-secret，含 postgres-password 与 transfer-password），apply 后仅 describe 验证键和值长度。数据库管理员与 transfer_app 凭据分开；Kubernetes 将使用新 PVC，不自动迁移 Compose 数据。Secret、PVC 与 PostgreSQL 工作负载尚待创建/验证。
+
+⑧ Helm 范围已由用户确认纳入计划，按下方顺序推进。助手只读确认 infra/k8s/01_namespace.yaml 已存在，声明 banking-lab；尚未收到 apply/get 验证结果。当前下一步由用户提交该文件并确认 Namespace 为 Active，不提前跳到 Helm 安装。
+
+### ⑧实施顺序与 Helm 学习范围（2026-12-09 用户确认）
+
+1. 确认本地集群，创建 banking-lab Namespace。
+2. 先使用原生 YAML 逐步迁移配置、Secret、持久存储和基础设施；处理 Keycloak/RabbitMQ 初始化与身份数据一致性。
+3. 迁移三个业务服务，明确镜像导入/拉取方式与版本标签，配置 Service/DNS、健康探针及 requests/limits，验证内部认证和异步链路。
+4. 引入 Helm：使用 Kong 官方 Chart 安装 Kong/KIC；核对兼容版本并固定 Chart 版本，保存本地 values 文件。学习 Chart、Release、values、template、upgrade --install、list/status/history 与 rollback；部署前查看渲染结果，避免输出或提交真实凭据。配置 Kubernetes 路由与插件并验证统一入口。
+5. 完成滚动更新与回退、Pod 替换恢复、数据保留和整体业务验证。应用回退不等于数据库数据或迁移回退。
+6. 原生 YAML 迁移验证后，为 risk-service 编写最小业务 Chart，参数仅覆盖镜像、副本、资源和认证配置；明确从原生 YAML 到 Helm 的资源管理权迁移，不让两种方式反复覆盖同一资源。验证安装/更新与生成资源。
+7. 最终核对⑧完成标志，再返回既定遗漏项清单。
+
+本阶段不将所有应用与基础设施打成总 Chart，不开发通用万能 Chart，不引入 GitOps 或复杂 Chart 依赖体系。Helm 用于部署配置与 Release 管理，不替代对 Deployment、Service、探针和存储的理解。
+
+⑧本地集群检查已由用户输出确认：docker-desktop 的 desktop-control-plane 节点 Ready，v1.36.1，所列 kube-system Pod 均 1/1 Running；历史重启次数集中于约 48 分钟前，不能据此判定当前故障。默认 standard StorageClass 使用 rancher.io/local-path、WaitForFirstConsumer、Delete。下一步由用户创建 infra/k8s/01_namespace.yaml，声明 banking-lab Namespace，并使用显式 docker-desktop 上下文 apply/get 验证；尚未部署业务资源。
+
+⑧环境检查反馈：用户提供 Docker Desktop 4.94.0 / Engine 29.8.2（desktop-linux）、kubectl v1.36.1，当前 Kubernetes 上下文为 docker-desktop，另有 kind-mof 上下文。无需重新创建集群或切换到 kind-mof。下一步由用户通过显式 --context docker-desktop 查看节点、kube-system Pod 和 StorageClass；集群就绪及默认存储尚待验证。
+
+⑧开始环境核对：由用户在 Windows PowerShell 手动执行 docker version、kubectl version --client、kubectl config get-contexts，确认 Docker Desktop 与 Kubernetes 客户端/本地上下文现状。尚未创建或部署 Kubernetes 资源；根据反馈决定是否启用 Docker Desktop 内置集群，避免重复创建或重置已有集群。⑧完成后须返回下方遗漏项清单。
+
+### 当前执行顺序（2026-12-09 用户确认，优先于下方历史建议）
+
+先继续⑧ Kubernetes，完成现有业务的迁移与验证，再回头补齐遗漏项，用于巩固开发知识。继续由用户手动操作，助手分步指导；不提前代做业务实现。
+
+**⑧收尾提醒：**用户确认 Kubernetes 阶段达到完成标志后，助手必须先提醒“接下来返回补齐遗漏项”，重新核对下方清单，再开始新任务；不能将 Kubernetes 部署成功当作整个学习项目全部完成。此为任务进度检查点，不是定时通知。
+
+Kubernetes 完成后返回的清单：
+
+1. Redis：账户基础信息缓存、TTL 60 秒、归属校验、故障回源；余额不缓存。
+2. 通知查询：本人分页查询、JWT/audience、Kong 路由及越权验证。
+3. 转账详情：仅转出方可查询，补相应授权验证。
+4. 配置可复现性：Keycloak/RabbitMQ 初始化或导出、Maven Wrapper、操作与请求示例；核对 Kubernetes 阶段已补内容，避免重复。
+5. 授权和故障验证：调用方身份约束、读取超时、并发/回滚、MQ 停机补发、令牌边界等尚未确认项。
+6. 对齐设计差异：通知接收方、错误体、幂等键字符集、Keycloak 存储选择；先明确取舍，不机械回退到草案。
+
+为完成 Kubernetes 迁移所必需的配置初始化、Secret、持久存储和健康检查，仍在⑧内完成，不因上述延期而跳过。
 
 ### 2026-12-08 原始设计覆盖核对
 
@@ -34,7 +101,7 @@
 - 授权细节待核对：risk-service 当前校验 JWT 与 risk.check 角色，但未见显式调用客户端身份（如 azp）的限制；原设计要求服务身份与权限均匹配。不要将仅角色检查描述为显式锁定 transfer-service 调用方。
 - 验证待补：风控读取超时、并发同键/不同转账、入账失败回滚、RabbitMQ 停机后的 Outbox 恢复、JWT 过期/错误 issuer 等尚无逐项明确通过记录；新增缓存/查询接口还需对应降级与越权验证。
 - 设计与实现差异待对齐：原设计通知给转出方，当前 recipientSub 使用收款账户 ownerSub；错误体采用 Problem Details，未统一原设计 code/message/requestId；幂等键未限制原设计 ASCII 字符集。需明确保留当前选择还是调整，不应全部机械视作缺陷。AUTO 确认配合事务提交顺序、5 秒扫描等已有实现选择也不应自动回退到原草案。
-- ⑧ Kubernetes 尚未开始，属于后续计划而非遗漏。建议在迁移前补 Redis、通知查询与转账详情查询，再处理配置可复现性和关键验证；调整阶段顺序需用户确认。
+- ⑧ Kubernetes 属于后续计划而非遗漏。此前建议先补业务再迁移；2026-12-09 用户已明确选择先 Kubernetes，再补缺口，以上方当前执行顺序为准。
 
 ### 阶段复习资料与历史进度
 

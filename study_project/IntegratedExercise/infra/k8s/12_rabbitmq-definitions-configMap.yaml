@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq-definitions
+  namespace: banking-lab
+data:
+  definitions.json: |
+    {
+      "exchanges": [
+        {
+          "name": "banking.events",
+          "vhost": "banking-lab",
+          "type": "direct",
+          "durable": true,
+          "auto_delete": false,
+          "internal": false,
+          "arguments": {}
+        },
+        {
+          "name": "banking.events.dlx",
+          "vhost": "banking-lab",
+          "type": "direct",
+          "durable": true,
+          "auto_delete": false,
+          "internal": false,
+          "arguments": {}
+        }
+      ],
+      "queues": [
+        {
+          "name": "notification.transfer.completed.v1",
+          "vhost": "banking-lab",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum"
+          }
+        },
+        {
+          "name": "notification.transfer.completed.v1.dlq",
+          "vhost": "banking-lab",
+          "durable": true,
+          "auto_delete": false,
+          "arguments": {
+            "x-queue-type": "quorum"
+          }
+        }
+      ],
+      "bindings": [
+        {
+          "source": "banking.events",
+          "vhost": "banking-lab",
+          "destination": "notification.transfer.completed.v1",
+          "destination_type": "queue",
+          "routing_key": "transfer.completed.v1",
+          "arguments": {}
+        },
+        {
+          "source": "banking.events.dlx",
+          "vhost": "banking-lab",
+          "destination": "notification.transfer.completed.v1.dlq",
+          "destination_type": "queue",
+          "routing_key": "transfer.completed.v1.failed",
+          "arguments": {}
+        }
+      ],
+      "policies": [
+        {
+          "name": "notification-dead-letter",
+          "vhost": "banking-lab",
+          "pattern": "^notification\\.transfer\\.completed\\.v1$",
+          "apply-to": "queues",
+          "priority": 10,
+          "definition": {
+            "dead-letter-exchange": "banking.events.dlx",
+            "dead-letter-routing-key": "transfer.completed.v1.failed",
+            "dead-letter-strategy": "at-least-once",
+            "overflow": "reject-publish"
+          }
+        }
+      ]
+    }

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: banking-lab
+data:
+  01-create-transfer.sh: |
+    #!/bin/bash
+    set -e
+
+    psql \
+      --username "$POSTGRES_USER" \
+      --dbname postgres \
+      --set=ON_ERROR_STOP=1 \
+      --set=transfer_password="$TRANSFER_DB_PASSWORD" <<'SQL'
+    CREATE ROLE transfer_app
+      LOGIN PASSWORD :'transfer_password';
+
+    CREATE DATABASE transfer_db
+      OWNER transfer_app;
+    SQL
