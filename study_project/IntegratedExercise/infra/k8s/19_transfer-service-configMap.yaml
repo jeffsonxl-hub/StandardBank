@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: transfer-service-config
+  namespace: banking-lab
+data:
+  SERVER_ADDRESS: "0.0.0.0"
+  SERVER_PORT: "8081"
+  SPRING_PROFILES_ACTIVE: "local"
+
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/transfer_db"
+  SPRING_DATASOURCE_USERNAME: "transfer_app"
+
+  SPRING_RABBITMQ_HOST: "rabbitmq"
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_VIRTUALHOST: "banking-lab"
+
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: "http://localhost:18080/realms/banking-lab"
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: "http://keycloak:8080/realms/banking-lab/protocol/openid-connect/certs"
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES: "transfer-service"
+
+  SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_TOKENURI: "http://keycloak:8080/realms/banking-lab/protocol/openid-connect/token"
+
+  RISK_BASE_URL: "http://risk-service:8082"
+
+  MANAGEMENT_ENDPOINT_HEALTH_SHOWDETAILS: "never"

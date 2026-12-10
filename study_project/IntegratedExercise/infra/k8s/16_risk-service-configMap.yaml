@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: risk-service-config
+  namespace: banking-lab
+data:
+  SERVER_ADDRESS: "0.0.0.0"
+  SERVER_PORT: "8082"
+
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: "http://localhost:18080/realms/banking-lab"
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: "http://keycloak:8080/realms/banking-lab/protocol/openid-connect/certs"
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES: "risk-service"

@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "RabbitMQ/RabbitMQ_Visual_Notes.md",
+                "file": "Spring Security/TLS.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "RabbitMQ_Visual_Notes"
+              "title": "TLS"
             }
           }
         ]
@@ -190,25 +190,27 @@
   },
   "active": "14cfb105ef6b8d7b",
   "lastOpenFiles": [
-    "study_project/IntegratedExercise/infra/k8s/15_keycloak.yaml",
-    "study_project/IntegratedExercise/infra/k8s/keycloak-import/create-secret-with-import-data",
-    "study_project/IntegratedExercise/infra/k8s/keycloak-import/keycloak-export-command",
-    "study_project/IntegratedExercise/infra/k8s/14_keycloak-pvc.yaml",
-    "study_project/IntegratedExercise/infra/k8s/13_keycloak-secret.local.yaml",
-    "study_project/IntegratedExercise/infra/k8s/13_keycloak_secret.local.yaml",
-    "study_project/IntegratedExercise/infra/k8s/keycloak-import/banking-lab-realm.json",
-    "study_project/IntegratedExercise/infra/k8s/keycloak-import",
-    "RabbitMQ/RabbitMQ工作原理.md",
+    "Spring Security/mTLS and DPoP.md",
+    "Spring Security/TLS.md",
+    "Kubernetes/Kubernetes_Study_Guide.md",
+    "Kubernetes/Kubernetes_Backend_Technical_Lead_Study_Guide.md",
     "RabbitMQ/RabbitMQ_Visual_Notes.md",
-    "study_project/IntegratedExercise/infra/k8s/04_postgres-init-configMap.yaml",
-    "study_project/IntegratedExercise/infra/k8s/12_rabbitmq-definitions-configMap.yaml",
-    "study_project/IntegratedExercise/infra/k8s/12_rabbitmq-definitions.yaml",
+    "Kong/Kong在IntegratedExercise中的作用与运行机制.md",
+    "study_project/IntegratedExercise/infra/k8s/22_notification-service.yaml",
+    "study_project/IntegratedExercise/infra/k8s/21_notification-service-configMap.yaml~",
+    "study_project/IntegratedExercise/infra/k8s/21_notification-service-configMap.yaml",
+    "study_project/IntegratedExercise/infra/k8s/20_transfer-service.yaml",
+    "study_project/IntegratedExercise/infra/k8s/19_transfer-service-configMap.yaml",
+    "study_project/IntegratedExercise/infra/k8s/18_transfer-service-secret.local.yaml",
+    "study_project/IntegratedExercise/infra/k8s/17_risk-service.yaml",
+    "study_project/IntegratedExercise/infra/k8s/16_risk-service-configMap.yaml~",
+    "study_project/IntegratedExercise/infra/k8s/16_risk-service-configMap.yaml",
+    "study_project/IntegratedExercise/infra/k8s/15_keycloak.yaml",
+    "RabbitMQ/RabbitMQ工作原理.md",
     "RabbitMQ/images/fig_08.png",
     "RabbitMQ/images/fig_06.png",
     "RabbitMQ/images/fig_05.png",
     "RabbitMQ/images/fig_01.png",
-    "Kubernetes/Kubernetes_Study_Guide.md",
-    "Kubernetes/Kubernetes_Backend_Technical_Lead_Study_Guide.md",
     "study_project/IntegratedExercise/docs/practise recap/stage_02_transfer_function_review.md",
     "study_project/IntegratedExercise/docs/practise recap/stage_04_async_notification_review.md",
     "study_project/IntegratedExercise/docs/practise recap/stage_03_synchronous_risk_call_review.md",
@@ -233,8 +235,6 @@
     "study_project/IntegratedExercise/docs/learning-plan.md",
     "study_project/IntegratedExercise/docs/superpowers/specs/2026-12-02-banking-learning-design.md",
     "study_project/IntegratedExercise/AGENTS.md",
-    "Java Core/Thread.md",
-    "Java Core/Thread -- avoid DeadLock.md",
-    "Java Core/gRPC.md"
+    "Java Core/Thread.md"
   ]
 }

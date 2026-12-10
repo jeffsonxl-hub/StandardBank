@@ -1,6 +1,6 @@
 # 银行微服务综合练习：任务计划与进度
 
-最后更新：2026-12-09。
+最后更新：2026-12-10。
 
 ## 执行方式
 
@@ -23,7 +23,79 @@
 | ⑦ 容器化联调 | 三个应用镜像、完整 Compose | 整套系统可通过 Compose 启动和验证 |
 | ⑧ Kubernetes | Deployment、Service、配置、Secret、存储、KIC、Helm | 同一套功能在本地 Kubernetes 中通过验证；完成 KIC Chart 使用及风控最小 Chart 实验 |
 
+## 后续专题 To-Do（2026-12-10 用户要求）
+
+提醒检查点：阶段⑧总结前，或用户提前开始生产部署专题时，助手须主动提醒并重新核对此清单。暂不改变当前迁移/Kong/Helm顺序，不自动实施生产改造。此为随项目推进触发的提醒，不是定时通知；讨论完成与实际改造完成分开记录。
+
+- [ ] 专题一：replicas > 1 时各组件的前提与改造。逐项讨论 risk-service、transfer-service、notification-service、Kong、Keycloak、PostgreSQL、MySQL、RabbitMQ；明确哪些只需调整部署，哪些需要应用或集群协议改造。
+- [ ] 业务多副本：Service分流、跨实例状态与令牌缓存、数据库连接预算、转账并发/幂等、Outbox任务领取与重复发布、通知竞争消费/去重/顺序。
+- [ ] 运行保障：多节点镜像交付、资源预算、拓扑分布、探针、优雅停机、滚动更新、PDB及故障验证；区分扩容和高可用，单节点多副本不能抵御节点故障。
+- [ ] 有状态多副本：独立PVC与volumeClaimTemplates、数据库复制/主从入口/切换、RabbitMQ节点身份/Cookie/发现与quorum成员、Keycloak生产数据库及集群配置；不直接扩当前固定PVC的StatefulSet。
+- [ ] 专题二：生产数据库部署方式选择。比较Kubernetes内（成熟Operator）、集群外虚拟机/物理机/企业数据库平台、托管数据库，结合团队能力及恢复目标选择。
+- [ ] 数据库与微服务协作：内外部DNS/连接地址、是否需要Kubernetes Service抽象及其边界、网络/TLS/Secret/连接池、写入口与只读入口、复制延迟及转账一致性；PVC/PV与实际存储、复制高可用、备份/PITR分别解决什么问题。
+- [ ] 输出适合本练习的学习架构与生产参考架构对照图，列出必要改动、推荐验证及本阶段暂缓项；由用户确认后再安排实现。
+
 ## 当前进度
+
+**2026-12-10 会话暂停，用户计划明天继续。** 三个业务服务已迁移，用户报告同步转账/权限/幂等、通知入库及消费者停机恢复验证通过。相同event_id重投递去重仅已给出指导，尚未收到明确通过反馈，明天先核对该结果，不自动重复执行重发。随后检查Helm可用性，按已批准顺序固定Kong/KIC Chart版本、准备values并渲染、安装、配置路由/JWT/限流，重新核对Keycloak签名公钥。之后完成滚动更新/回滚及Pod恢复/存储验证的待确认项、risk-service最小Helm Chart与资源归属迁移，汇总阶段⑧。总结前提醒上方多副本/数据库部署专题，再返回原遗漏项清单；不承诺明天完成全部，也未设置定时通知或停止服务。
+
+⑧2026-12-10：用户要求先记录多副本与数据库部署专题，之后提醒讨论，已加入上方To-Do及阶段⑧总结前检查点。当前暂停专题展开，不视为授权实施改造。此前同event_id重投递验证尚未明确反馈结果，仍待确认，之后继续Kong/KIC Helm。
+
+⑧用户报告通知缩容0→转账积压→恢复1补消费结果全部符合预期。下一步验证相同event_id重复消息：在PostgreSQL按该笔transfer_id查询Outbox id、payload、published_at；确认已发布且MySQL已有对应通知后，学习环境将该条published_at置NULL，让现有发布器重发同一payload，再核对重新发布完成及MySQL同event_id仍一条。尚未执行；不重发转账请求冒充消费者去重测试，之后进入Kong/KIC Helm准备。
+
+⑧用户报告Rabbit队列消费与MySQL通知查询均符合预期（含转账ID对应及单条通知），本轮正常异步链路通过用户验证。下一步手动将notification-service缩容0并确认消费者0，使用新幂等键发起小额转账，观察队列Ready增加，再恢复副本1，检查积压被消费且对应transfer_id仅一条通知。此测试验证停止/恢复补消费，不等同同一event_id重复投递去重，后者仍待单独验证。
+
+⑧用户提供notification-service rollout成功输出，确认Deployment就绪。Rabbit队列消费者数、日志及通知入库尚未反馈。下一步用户执行list_queues，进入mysql-0以notification_app连接notification_db查询notification最近记录，用之前成功转账ID对应核验；若无记录再检查Outbox与消费日志，不由Ready推断消息链路成功。
+
+⑧用户反馈通知ConfigMap及镜像导入结果符合预期。下一步手动创建22_notification-service.yaml：ClusterIP Service8083、单副本Deployment，镜像local/Never，envFrom notification-service-config，逐项注入mysql-secret/notification-password及rabbitmq-secret/username/password；startup TCP、readiness /actuator/health，资源100m/256Mi请求、1CPU/512Mi上限。部署后检查rollout/日志及Rabbit队列consumer数；消息入库与去重另行验证，不能仅由Ready判断。
+
+⑧通知服务继续：用户理解ConfigMap配置来源后要求继续；21号ConfigMap apply尚无明确通过反馈。下一步用户确认notification-service-config存在，并检查本地notification-service:local镜像，沿用cmd.exe二进制管道导入desktop-control-plane的containerd k8s.io，再用crictl images确认。尚未创建通知Deployment或验证消费。
+
+⑧用户报告转账测试全部符合预期：Alice查自己200/他人404、首次转账201、同键重放200且同ID、余额仅扣一次（用户报告，未独立调用）。同步链路已通过本轮验证。开始迁移notification-service，下一步创建21_notification-service-configMap.yaml，配置local Profile、0.0.0.0:8083、MySQL/RabbitMQ集群地址，开启监听；后续复用mysql-secret与rabbitmq-secret，不另复制密码。通知消费、积压恢复及去重尚待验证。
+
+⑧用户回复updated，按用户报告记录账户owner_sub映射已更新，未提供具体ID/UPDATE行数及Flyway历史，保留未独立核验状态。下一步通过transfer-service端口转发18081测试：新Alice Token查自己200/查Bob404；小额转账201（新幂等键）、重放200同transferId、余额仅扣一次。验证集群内Token获取及风控调用；通知服务尚未迁移，不将异步通知链路记为通过。
+
+⑧用户查询确认新库account两账户为初始余额Alice1000/Bob500，owner_sub仍为111.../222...占位值。尚未提供Flyway历史查询结果。下一步用户从Keycloak确认Alice/Bob实际用户ID，在psql以\prompt变量输入并按固定账户ID及原占位owner_sub条件更新，核对每条UPDATE 1与查询结果；不修改V2已应用迁移文件、不重置余额。Alice历史ID已知但仍以当前Keycloak为准，Bob实际ID未提供，不编造。
+
+⑧用户反馈移走练习表后转账服务已正常启动（用户报告，未提供新日志或Flyway历史）。下一步只读检查public.flyway_schema_history与account中的id/owner_sub，核对新库预置账户归属与导入的Alice/Bob用户ID；不假定Compose数据库手工映射已迁移。确认实际值后再指导更新归属及接口验证。
+
+⑧Flyway阻塞已确认：用户以transfer_app查询public，仅有learning_storage_probe。此前持久化练习表与新库Flyway初始化冲突；下一步在transfer_db中创建独立learning schema，并ALTER TABLE将练习表移入，保留数据、使public为空，不开启baseline。随后退出psql/shell，在PowerShell对transfer-service执行rollout restart以立即重试，检查rollout/日志及Flyway历史。修复尚未执行或验证。
+
+⑧转账启动根因已由日志定位：Flyway报public非空但无schema history，数据库连接已成功，并非数据库未就绪。怀疑此前持久化练习的learning_storage_probe表占用public，尚待SQL列出表确认。下一步用户以transfer_app连接transfer_db查询public表清单；不直接开启baselineOnMigrate（默认基线版本可能跳过V1），不清空数据库或删除PVC。确认仅练习表后再将其移出业务schema或清理。
+
+⑧转账Deployment未就绪：用户rollout status返回 exceeded its progress deadline，尚无Pod状态、Events和日志，不能判断镜像、凭据、Flyway或readiness依赖中的具体原因。下一步只读采集get pods、describe pods及当前日志；有重启时再看previous日志。不延长deadline、不重启或改配置掩盖问题。
+
+⑧20号部署指导：用户要求继续，转账镜像导入尚未明确反馈。由用户创建20_transfer-service.yaml，ClusterIP Service 8081及单副本Deployment，imagePullPolicy Never、envFrom既有ConfigMap和客户端Secret；env逐项引用postgres-secret/transfer-password、rabbitmq-secret/username/password。startup用TCP监听检查，readiness用/actuator/health（包含DB/MQ依赖），不使用依赖整体健康的liveness。apply后rollout/Pod/log验证，Flyway和owner_sub后续检查；不将就绪等同转账链路通过。
+
+⑧用户反馈 transfer-service-config 与 transfer-service-secret 检查均正常（用户报告，助手未查询集群）。下一步先检查 Docker 中 transfer-service:local 镜像，沿用已成功的 cmd.exe 二进制管道导入 desktop-control-plane 的 containerd k8s.io，并通过 crictl images 确认；尚未执行。之后创建20_transfer-service.yaml，引用既有数据库/MQ Secret，部署后验证Flyway及账户owner_sub映射，再做同步/异步链路验证。
+
+⑧转账配置准备：用户要求继续但未明确反馈18号Secret apply结果，保留待确认。下一步手动创建19_transfer-service-configMap.yaml，注入local profile、监听地址、PostgreSQL/MQ集群地址、外部issuer与内部JWKS/Token端点、风控Service地址；设置health show-details=never，凭据继续使用Secret。后续Deployment须通过envFrom/secretKeyRef接入；当前不代表配置已被应用读取。RISK_BASE_URL环境变量覆盖local配置中的固定localhost地址。
+
+⑧用户报告风控健康及认证测试均符合预期：健康200、无Token401、Alice错误audience401、服务Token200；助手未独立调用。开始迁移 transfer-service，先由用户创建18_transfer-service-secret.local.yaml，仅保存 TRANSFER_CLIENT_SECRET（此前Postman已验证有效），数据库和RabbitMQ凭据后续通过既有Secret的secretKeyRef引用，不复制存储。下一步为转账ConfigMap、镜像导入及Deployment/Service；新数据库账户owner_sub映射仍须处理。
+
+⑧风控镜像/部署验证：用户提供 crictl images 输出，节点已存在 docker.io/banking-lab/risk-service:local；rollout status 返回 successfully rolled out。二进制管道导入方案成功，先前 docker cp 文件缺失原因仍未知。下一步端口转发 risk-service 到本机18082，验证健康、无Token 401、Alice用户Token 401（aud不匹配）、有效transfer-service服务Token正常通过；JWT/角色实际接口结果仍待反馈。临时端口转发用于测试内部服务，不增加 Kong 内部路由。
+
+⑧复制异常后续：用户输出显示显式 desktop-linux context 下节点 /tmp 为空，节点容器 ID f0d7923000ab...，未设置 DOCKER_HOST/DOCKER_CONTEXT。尚未确定 docker cp 成功但文件缺失的原因。改用 cmd.exe 二进制管道：docker image save --platform linux/amd64 直接经 docker exec -i 输入节点 ctr -n k8s.io images import --platform linux/amd64 -，跳过临时文件与 docker cp。由用户执行并检查 crictl images、Deployment rollout；尚未验证导入成功。避免 PowerShell 旧版本把二进制管道按文本处理。
+
+⑧镜像归档复制出现异常证据：用户确认 Windows Test-Path=True，docker cp 明确报告成功复制120MB，但随后同名节点 docker exec ls 仍报文件不存在。不能继续归因于漏执行复制，导入仍未完成。下一步检查 Docker 环境变量覆盖、固定 desktop-linux context 后的节点身份及 /tmp 目录，再决定传输方案；不删除或重建节点。
+
+⑧镜像导入未完成：用户运行 ctr import 报节点 /tmp/banking-lab-risk-service-local.tar 不存在，故尚未导入。先检查 Windows TEMP 下导出归档是否存在，再显式 docker cp 并在节点 ls 确认文件后重试；导出和复制尚无成功证据，不推断具体漏执行原因。
+
+⑧用户启用系统容器显示后，确认 desktop-control-plane 使用 kindest/node:v1.36.1，另有 Docker Desktop kind 云提供器/镜像镜像服务。下一步手动将 risk-service:local 以 linux/amd64 导出到系统临时目录，经 docker cp 复制到节点 /tmp，再以 ctr -n k8s.io images import 导入。保留 imagePullPolicy Never，等待现有 Pod 自动重试，检查 rollout 与日志；尚未执行或验证成功。直接导入仅用于当前单节点学习环境，生产应使用镜像仓库。
+
+⑧用户提供风控 Pod Events：成功调度 desktop-control-plane，但报 ErrImageNeverPull，Pod Pending，明确节点缺少 banking-lab/risk-service:local，应用尚未启动。下一步确认 Docker Desktop 的 Show system containers 可见性，以定位节点容器并选择本地镜像导入通道；不重建集群、不修改业务/JWT 配置，不将 Never 改为 Always 试图从未配置的公共仓库拉取。
+
+⑧节点镜像 JSON 查询成功但无 risk-service 匹配。下一步由用户创建 17_risk-service.yaml（ClusterIP Service 与单副本 Deployment），引用 risk-service-config，镜像 banking-lab/risk-service:local，imagePullPolicy: Never 明确验证节点本地镜像可用性，startup/readiness 使用现有允许匿名访问的 /actuator/health；设置资源请求/上限，不配置 liveness。apply 后检查 Pod/事件，若 ErrImageNeverPull 再处理镜像交付，若启动成功再做端口转发及认证验证。此为待执行指导，尚未确认镜像对节点可用。
+
+⑧风控镜像检查反馈：用户输出确认 Docker context 为 desktop-linux、Kubernetes desktop-control-plane 为 Ready，risk-service-config 已创建（5 个配置项）。本地 risk-service:local 镜像存在；docker ps 为空，不据此判断集群停止或镜像共享。节点镜像查询因 PowerShell 传递 JSONPath 引号失败，尚未取得镜像可见性结果；改用 kubectl get nodes -o json 配合 ConvertFrom-Json 查询。节点报告的镜像列表只作线索，缺失不能单独证明镜像不可用；实际容器启动仍待验证。
+
+⑧风控部署准备：助手只读确认 16_risk-service-configMap.yaml 已存在，尚未收到 apply 验证输出。下一步由用户检查 Docker 本地 risk-service 镜像及 Docker Desktop Kubernetes 节点容器，再决定镜像交付方式；不假定 Docker 镜像自动对节点可见，不操作 kind-mof 集群。尚未创建风控 Deployment。
+
+⑧2026-12-10：用户报告 Alice 与 transfer-service 两种新 Token 的预期声明均通过，使用既有客户端 Secret 获取服务 Token 成功。业务服务验签和 Kong 公钥仍待验证。开始迁移依赖最少的 risk-service：下一小步手动创建 16_risk-service-configMap.yaml，设置监听 0.0.0.0:8082，保留外部 issuer localhost:18080，使用集群内 keycloak:8080 的显式 jwk-set-uri 获取验签公钥，audience 仍为 risk-service。之后处理镜像可用性及 Deployment/Service；当前仅指导创建配置，不部署应用。
+
+⑧2026-12-10：用户反馈 Keycloak 端口转发、discovery issuer、导入的客户端及 Alice/Bob 用户检查均正常（用户报告通过，助手未独立查询）。下一步在 Postman 重新获取 Alice Access Token 和 transfer-service 的 client_credentials Token，核对 issuer、sub、aud、azp 与 risk.check 角色；使用既有客户端 Secret 验证迁移后的凭据仍有效。Token 签发、业务服务验签及 Kong 签名公钥一致性尚未验证。
+
+**2026-12-10 恢复练习。** 用户提供 kubectl get pods,pvc 输出：keycloak-0、mysql-0、postgres-0、rabbitmq-0 均为 1/1 Running；四个 PVC 均为 Bound，standard/RWO/2Gi。四个 Pod 各重启一次且时间接近，当前输出未显示持续重启，具体原因未检查。此结果确认工作负载就绪与存储绑定，不代表业务数据、RabbitMQ 策略或身份迁移已验证。下一步恢复 Keycloak 端口转发，核对 discovery issuer、Realm 和 Alice/Bob 用户 ID，再获取新的用户与服务 Token。
 
 **2026-12-09 会话暂停，用户计划明天继续。** 当前指导停在 15_keycloak.yaml：创建 Keycloak StatefulSet/Service、导入 Realm、将本机 18080 转发到 Kubernetes，检查 issuer、客户端、角色和 Alice/Bob ID。尚未收到本步执行结果，不能记为验证通过。下次先确认这些结果及所需端口转发是否仍在运行，再用 Postman 获取新的 Alice 用户 Token 和 transfer-service 服务 Token，核对 audience/角色、客户端 Secret；随后继续业务应用迁移。助手未停止任何服务，未创建定时提醒；⑧结束后仍须返回遗漏项清单。
 
