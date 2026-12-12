@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Spring Security/TLS.md",
+                "file": "study_project/IntegratedExercise/docs/practise recap/stage_08_kubernetes_helm_deployment_review.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "TLS"
+              "title": "stage_08_kubernetes_helm_deployment_review"
             }
           }
         ]
@@ -190,23 +190,28 @@
   },
   "active": "14cfb105ef6b8d7b",
   "lastOpenFiles": [
-    "Spring Security/mTLS and DPoP.md",
-    "Spring Security/TLS.md",
-    "Kubernetes/Kubernetes_Study_Guide.md",
+    "RabbitMQ/RabbitMQ工作原理.md",
     "Kubernetes/Kubernetes_Backend_Technical_Lead_Study_Guide.md",
+    "study_project/IntegratedExercise/infra/helm/notification-service/templates/deployment.yaml",
+    "study_project/IntegratedExercise/infra/helm/notification-service/templates/service.yaml",
+    "study_project/IntegratedExercise/infra/helm/notification-service/templates/configmap.yaml",
+    "study_project/IntegratedExercise/infra/helm/notification-service/values.yaml",
+    "study_project/IntegratedExercise/infra/helm/notification-service/Chart.yaml",
+    "study_project/IntegratedExercise/infra/helm/notification-service/templates",
+    "study_project/IntegratedExercise/infra/helm/notification-service",
+    "study_project/IntegratedExercise/infra/helm/transfer-service/templates/deployment.yaml",
+    "study_project/IntegratedExercise/infra/helm/transfer-service/templates/service.yaml",
+    "study_project/IntegratedExercise/infra/helm/transfer-service/templates/configmap.yaml~",
+    "Kubernetes/K8S.md",
+    "Pasted image 20261211231544.png",
+    "Kubernetes/Helm_Study_Notes.md",
+    "Pasted image 20261211231458.png",
+    "study_project/IntegratedExercise/infra/k8s/Kong-deployment-in-K8S.md",
+    "Spring Security/TLS.md",
+    "Spring Security/mTLS and DPoP.md",
+    "Kubernetes/Kubernetes_Study_Guide.md",
     "RabbitMQ/RabbitMQ_Visual_Notes.md",
     "Kong/Kong在IntegratedExercise中的作用与运行机制.md",
-    "study_project/IntegratedExercise/infra/k8s/22_notification-service.yaml",
-    "study_project/IntegratedExercise/infra/k8s/21_notification-service-configMap.yaml~",
-    "study_project/IntegratedExercise/infra/k8s/21_notification-service-configMap.yaml",
-    "study_project/IntegratedExercise/infra/k8s/20_transfer-service.yaml",
-    "study_project/IntegratedExercise/infra/k8s/19_transfer-service-configMap.yaml",
-    "study_project/IntegratedExercise/infra/k8s/18_transfer-service-secret.local.yaml",
-    "study_project/IntegratedExercise/infra/k8s/17_risk-service.yaml",
-    "study_project/IntegratedExercise/infra/k8s/16_risk-service-configMap.yaml~",
-    "study_project/IntegratedExercise/infra/k8s/16_risk-service-configMap.yaml",
-    "study_project/IntegratedExercise/infra/k8s/15_keycloak.yaml",
-    "RabbitMQ/RabbitMQ工作原理.md",
     "RabbitMQ/images/fig_08.png",
     "RabbitMQ/images/fig_06.png",
     "RabbitMQ/images/fig_05.png",
@@ -221,8 +226,6 @@
     "RabbitMQ/images/fig_25.png",
     "RabbitMQ/images/fig_24.png",
     "RabbitMQ/images/fig_23.png",
-    "RabbitMQ/images/fig_22.png",
-    "RabbitMQ/images/fig_21.png",
     "RabbitMQ/RabbitMQ_Study_Notes.md",
     "Redis/16. Redisson 分布式锁Diagram表示.md",
     "study_project/IntegratedExercise/docs/stage.md",
@@ -231,10 +234,6 @@
     "HTTP 状态码/HTTP 状态码一览.md",
     "Full-Stack技术手册.md",
     "architecture.md",
-    "Java Core/常用工具类.md",
-    "study_project/IntegratedExercise/docs/learning-plan.md",
-    "study_project/IntegratedExercise/docs/superpowers/specs/2026-12-02-banking-learning-design.md",
-    "study_project/IntegratedExercise/AGENTS.md",
-    "Java Core/Thread.md"
+    "Java Core/常用工具类.md"
   ]
 }

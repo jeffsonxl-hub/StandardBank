@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: risk-service-config
+  namespace: {{ .Release.Namespace }}
+data:
+  SERVER_ADDRESS: "0.0.0.0"
+  SERVER_PORT: {{ .Values.service.port | quote }}
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: {{ .Values.jwt.issuerUri | quote }}
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: {{ .Values.jwt.jwkSetUri | quote }}
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES: {{ .Values.jwt.audiences | quote }}

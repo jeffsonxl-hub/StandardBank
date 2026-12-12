@@ -1,0 +1,33 @@
+controller:
+  replicaCount: 1
+
+  ingressController:
+    image:
+      repository: kong/kubernetes-ingress-controller
+      tag: "3.5.14"
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
+
+gateway:
+  replicaCount: 1
+
+  image:
+    repository: kong
+    tag: "3.9.5"
+    pullPolicy: IfNotPresent
+
+  proxy:
+    type: ClusterIP
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi

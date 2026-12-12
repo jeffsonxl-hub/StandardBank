@@ -1,0 +1,10 @@
+apiVersion: configuration.konghq.com/v1
+kind: KongConsumer
+metadata:
+  name: banking-lab-issuer
+  namespace: banking-lab
+  annotations:
+    kubernetes.io/ingress.class: kong
+username: banking-lab-issuer
+credentials:
+  - banking-lab-keycloak-jwt

@@ -1,0 +1,40 @@
+replicaCount: 1
+
+image:
+  repository: banking-lab/notification-service
+  tag: local
+  pullPolicy: Never
+
+service:
+  port: 8083
+
+config:
+  SERVER_ADDRESS: "0.0.0.0"
+  SPRING_PROFILES_ACTIVE: "local"
+
+  SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/notification_db?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
+  SPRING_DATASOURCE_USERNAME: "notification_app"
+
+  SPRING_RABBITMQ_HOST: "rabbitmq"
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_VIRTUALHOST: "banking-lab"
+  SPRING_RABBITMQ_LISTENER_SIMPLE_AUTOSTARTUP: "true"
+
+  MANAGEMENT_ENDPOINT_HEALTH_SHOWDETAILS: "never"
+
+secrets:
+  database:
+    name: mysql-secret
+    passwordKey: notification-password
+  rabbitmq:
+    name: rabbitmq-secret
+    usernameKey: username
+    passwordKey: password
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi

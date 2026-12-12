@@ -1,9 +1,10 @@
 # 银行微服务综合练习：任务计划与进度
 
-最后更新：2026-12-10。
+最后更新：2026-12-12。
 
 ## 执行方式
 
+- 2026-12-11 用户要求：后续对话使用英语；继续由用户手动执行练习。
 - 本文作为后续每次任务的阶段与进度依据；每次继续前先阅读。
 - 用户手动操作，助手分步指导、解释和审查。默认不替用户编写业务代码、运行测试或启动服务；明确授权的操作除外。
 - 每次推进一个可验证的小步骤，根据用户反馈继续；不能将代码已写完或编译通过等同于阶段完成。
@@ -36,6 +37,96 @@
 - [ ] 输出适合本练习的学习架构与生产参考架构对照图，列出必要改动、推荐验证及本阶段暂缓项；由用户确认后再安排实现。
 
 ## 当前进度
+
+⑧2026-12-12 按用户授权创建英文回顾 docs/practise recap/stage_08_kubernetes_helm_deployment_review.md：按整体架构、基础设施/存储、镜像、应用配置、服务发现、认证、Kong、Helm、验证排障及日常流程展开，末尾分步骤命令速查表。关键概念及重要配置片段标题加粗；根据当前文件核对risk replicas=2、Kong限流30/min、transfer Recreate及三个chart的Secret引用。仅维护文档，未运行部署或练习；阶段八学习范围完成，未验证项目仍明确保留。后续可以该文档逐节简短讲解，生产多副本和数据库专题仍在To-Do。
+
+⑧2026-12-12 按用户要求，阶段八按本地学习范围收尾完成：基础设施/应用迁移、Kong/KIC及三个应用Helm接管已完成，全链路通过依据用户报告，risk双副本与EndpointSlice有实际输出。临时Pod DNS/health、Pod替换、探针及此前恢复/持久化未提供结果的细项不标记验证通过；不代表生产就绪。用户要求先用简短英语给出回顾结构，再逐部分展开操作步骤、概念与命令，不一次性输出全部细节。后续多副本和生产数据库To-Do继续保留，回顾时提醒但暂不展开。
+
+⑧2026-12-12 用户要求继续，临时诊断Pod DNS/health结果未提供，不标记通过。下一步手动删除一个risk-service Pod（保留Deployment/Service），观察ReplicaSet补建、Pod名称/IP及EndpointSlice变化、Service地址保持不变；等待Deployment两个副本Available后核对端点。替换结果尚未验证；Pod IP可能重用，不承诺必定变化。
+
+⑧2026-12-12 用户实际输出确认risk双副本Ready：10.244.0.16与10.244.0.20，同节点desktop-control-plane；ServiceIP仍10.96.133.176，EndpointSlice两个ready/serving端点。下一步临时诊断Pod通过Service进行独立HTTP连接健康请求，验证DNS/服务连通；健康响应无实例标识，不能据相同UP输出证明两Pod均收到请求或严格轮询。暂不改业务代码/日志配置；后续再演示端点随Pod替换动态更新。
+
+⑧2026-12-12 用户要求下一步，临时Pod DNS/health结果未提供，保留待确认。下一步以risk-service双副本观察Service动态发现：用户将Helm values replicaCount改2、upgrade client-side/wait，检查两Ready PodIP、同Service ClusterIP及EndpointSlice两个ready地址；transfer URL不变，不以port-forward或连接复用请求轮询推断严格负载均衡。尚未实施或确认扩容。
+
+⑧2026-12-12 用户实际输出验证risk Service ClusterIP10.96.133.176:8082、Pod IP10.244.0.16、EndpointSlice同PodIP/port8082 ready=true serving=true terminating=false。下一步用户临时busybox1.37.0诊断Pod中nslookup risk-service并wget健康端点，对照DNS解析ServiceIP、转发Pod；不改应用镜像或业务配置。EndpointSlice由endpointslice-controller管理，不能仅因带Helm label误判为Helm直接维护。
+
+⑧2026-12-12 用户要求暂转Kubernetes微服务工作原理讲解，先解释Pod/Deployment、Service DNS发现、selector/EndpointSlice动态端点、连接负载均衡、Kong/KIC入口、探针/恢复/配置及职责边界。多副本实践与生产数据库专题保留后续，不自动实施扩容，不标记专题完成。
+
+⑧2026-12-12 用户确认三个应用迁移后全链路all are good，按用户报告通过，未独立检查业务结果。开始已预约的replicas>1专题：先按组件区分无状态扩容、业务协调、状态复制；风险服务可作为首个双副本学习实验，转账Outbox需原子领取且消费去重仍必需，通知数据库连接/顺序、Kong local限流、Keycloak dev-file及有状态固定PVC限制逐项讨论。仅开始讨论，未实施扩容、未勾选整个专题完成；生产数据库专题随后进行，恢复/持久化细项仍待确认。
+
+⑧2026-12-12 用户实际输出确认notification release revision1/chart0.1.0 deployed，risk revision3及transfer revision1均deployed；notification Pod1/1 Running AGE44h（接管未重建）。下一步迁移后全链路验证：Kong Alice令牌POST新幂等键1CNY，记录返回transfer_id，重复请求同ID200；MySQL按该ID确认唯一notification金额1CNY。尚未确认此轮业务验证；通过后再讨论用户已预约的多副本/生产数据库专题，原恢复/持久化细项仍待明确结果。
+
+⑧2026-12-12 用户实际输出确认risk revision3与transfer revision1均deployed，notification三资源ownership为空。下一步手动helm install notification-service --take-ownership --server-side=false --wait --timeout5m，再检查三个release与notification Pod Ready；安装后21/22停止apply，Secret/基础设施仍外部管理。notification接管尚未验证，之后新转账及定向notification查询验证消费。
+
+⑧2026-12-12 用户报告notification Helm lint/render均all are good；按用户报告通过，未独立运行。下一步用户helm list并检查notification Deployment/Service/ConfigMap ownership字段；确认无其他release管理后再安装接管。Secret仍外部管理，接管后21/22原YAML停止apply；尚未安装notification release。
+
+⑧2026-12-12 用户要求继续，notification两模板渲染结果未提供。下一步用户创建Deployment模板，保留现有MySQL/Rabbit Secret引用、探针与资源设置，显式RollingUpdate maxSurge1/maxUnavailable0（通知消费者竞争消费、以event_id数据库去重，区别于transfer Outbox发布器）；lint/template检查三资源，再核对ownership，尚未接管。
+
+⑧2026-12-12 只读确认notification values已创建并匹配21/22工作配置；下一步用户创建ConfigMap与Service模板，SERVER_PORT统一取service.port、config逐项quote、固定notification-service名称/selector，渲染检查后再创建Deployment含外部Secret引用。尚未lint/render验证或安装。
+
+⑧2026-12-12 用户反馈transfer Helm状态/通过Kong访问验证works，按用户报告通过，未独立检查。只读核对21/22 notification配置，下一步用户创建infra/helm/notification-service的Chart.yaml/values.yaml/templates，保留MySQL UTC连接参数、Rabbit监听自动启动、现有Secret引用与资源限制；先metadata检查，后模板及接管，尚未安装notification release。
+
+⑧2026-12-12 用户实际输出：transfer Pod1/1 Running（AGE47h，未因迁移重建），Deployment strategy仅Recreate。尚未提供transfer Helm release安装输出；下一步helm status确认revision1 deployed并通过Kong以Alice令牌GET本人账户200，随后开始notification-service Chart。Secret/Ingress仍外部管理，19/20停止apply。
+
+⑧2026-12-12 用户实际输出确认risk release revision3 deployed/chart0.1.0（符合回滚历史，memory仍未提供），transfer三资源ownership为空。下一步在transfer Deployment模板strategy加入rollingUpdate:null显式清除旧设置，lint后helm install transfer-service --take-ownership --server-side=false --wait --timeout5m；检查release、Ready及strategy，仅接管三资源，19/20原YAML停止apply，Secret/Ingress外部管理。接管尚未执行验证。
+
+⑧2026-12-12 只读确认transfer-service三模板已存在，Deployment含Recreate与预期Secret引用；未执行lint/render或集群检查。下一步用户lint、helm list、查询transfer Deployment/Service/ConfigMap ownership，尚不接管。安装前需处理live默认strategy.rollingUpdate与Recreate互斥字段（显式清除），避免客户端接管patch残留导致校验失败。
+
+⑧2026-12-12 下一步用户创建transfer-service Deployment模板，保留envFrom应用Secret及DB/Rabbit独立key引用、现有探针与资源配置。针对尚无原子领取的Outbox publisher，练习选Recreate替代默认RollingUpdate以避免受控发布时新旧publisher重叠，明确短暂停机且不是严格单实例锁/多副本改造；replicas保持1。lint/template检查三资源后再核对ownership接管，尚未安装。
+
+⑧2026-12-12 只读确认transfer-service values.yaml已按指导创建，config/secrets/resources存在。下一步用户创建templates/configmap.yaml（SERVER_PORT取service.port，其余config逐项quote）与service.yaml（固定transfer-service名称及app selector），helm template确认两资源；尚未创建Deployment模板或接管资源。
+
+⑧2026-12-12 用户明确扩展Helm练习：先transfer-service再notification-service，之后再讨论多副本/生产数据库；已同意顺序调整。只读核对19/20现有配置，下一步用户创建infra/helm/transfer-service Chart.yaml/values.yaml/templates，配置参数及现有Secret名称/key入values、密码不入Chart，保持replicas1；Chart暂仅管理ConfigMap/Service/Deployment，Kong Ingress/插件及基础设施/Secret管理不迁移。risk Helm升级回滚结果仍待确认。
+
+⑧2026-12-12 用户要求继续，Helm upgrade结果未提供；先确认history revision2 deployed与memory320Mi，再手动helm rollback risk-service 1（client-side/wait），预期产生revision3 deployed、memory256Mi。之后values恢复256Mi以与目标一致，Chart版本保留0.1.1不倒退、不立即upgrade；本地Chart与回滚release chart0.1.0版本差异明确保留。尚未确认升级/回滚通过；回滚不改本地文件或恢复数据库，ConfigMap envFrom变更仍需Pod替换。
+
+⑧2026-12-12 用户提供实际输出：risk-service Helm release revision1 deployed、chart0.1.0，Pod1/1 Running且AGE22h，接管未触发Pod替换；接管后ownership复查尚未提供。下一步用户将Chart version改0.1.1、values内requests.memory从256Mi改320Mi（非调优建议，仅发布实验），helm lint后upgrade --server-side=false --wait，检查revision2/newPod及Deployment资源请求，再演示Helm rollback。升级与回滚尚未验证。
+
+⑧2026-12-12 用户提供helm list无release及三个资源ownership字段为空的实际输出。此前helm list --all在用户Helm4不支持，已纠正。下一步用户先确认lint通过，再helm install risk-service本地Chart，指定banking-lab/docker-desktop、--take-ownership、--server-side=false（迁移采用客户端更新）、--wait --timeout 5m；安装后核对release、Pod及ownership。尚未安装验证；接管后停止apply16/17原始YAML，卸载release会删除接管的三资源。
+
+⑧2026-12-12 只读确认templates含ConfigMap/Service/Deployment，Deployment参数化内容与既有配置一致；未执行lint/template。下一步用户运行helm lint，列出banking-lab现有Helm releases并检查risk-service Deployment/Service及risk-service-config的managed-by/release注解，确认未归其他release后再迁移；尚未修改集群ownership或安装Chart。
+
+⑧2026-12-12 用户要求继续，Service渲染结果未提供。下一步用户创建templates/deployment.yaml，保留risk-service名称/selector/ConfigMap引用/探针/滚动策略，将replicas、image、port、resources参数化；用户执行helm lint及helm template检查三种资源，尚不安装或接管资源。ConfigMap envFrom更新不会自动更新现有进程环境，后续配置变更需明确触发Pod替换。
+
+⑧2026-12-12 只读检查确认values已有jwt段、templates已有configmap.yaml，未独立运行渲染。下一步用户创建templates/service.yaml，保留risk-service固定名称、app selector与命名targetPort，port取.Values.service.port、namespace取.Release.Namespace；helm template --show-only检查。随后创建Deployment模板，再整体校验及现有资源归属迁移。尚未安装Chart。
+
+⑧2026-12-12 只读检查发现infra/helm/risk-service已有Chart.yaml、values.yaml及templates目录，未执行用户练习或验证helm show结果。下一步由用户向values加入当前JWT配置并创建templates/configmap.yaml，使用.Release.Namespace及.Values渲染，helm template检查生成的ConfigMap与16 YAML一致；尚不安装，不变更集群资源归属。
+
+⑧2026-12-11 用户确认完整联调all are good，按用户报告记录通过；此前提供MySQL三行分别为不同transfer_id（金额5/5/3），最新Postman ID/状态及定向查询未提供，未独立核对。下一步最小risk-service Helm Chart：先手动创建infra/helm/risk-service的Chart.yaml、values.yaml和templates目录，再逐步模板化ConfigMap/Service/Deployment并lint/template；安装前明确现有资源归属迁移，不并行用16/17原始YAML和Helm管理同一资源。回滚/Pod恢复/持久化细项仍未收到明确结果。
+
+⑧2026-12-11 用户要求继续，未明确提供Pod恢复/持久化结果，仍待确认。下一步通过Kong完整联调：Alice新令牌、Host banking-lab.local、新幂等键转账1 CNY，确认201及重复200同ID、余额仅变化一次，并核对该transfer_id最终仅一条MySQL notification。此项及先前回滚/恢复实验尚未确认通过；之后进入最小risk-service Helm Chart及资源归属迁移。
+
+⑧2026-12-11 用户要求继续，尚未提供risk Pod恢复/接口结果，保留待确认。下一步PostgreSQL持久化实验：记录postgres-0 UID、postgres-data PVC/PV绑定与account余额及transfer_record数量；仅删除postgres-0 Pod，等待StatefulSet补建Ready后对照同名不同UID、同PVC/PV和相同数据。暂停提交转账以便比较；不删除PVC/PV，不将本实验等同备份或节点故障恢复。持久化结果待用户验证。
+
+⑧2026-12-11 用户要求继续，未提供回滚检查输出，回滚结果待确认。下一步手动删除明确选定的risk-service Pod，观察ReplicaSet补建不同名字/UID的Pod并恢复Ready；单副本会有短暂不可用，非滚动更新/节点故障实验。恢复后以服务令牌直连风控检查功能；Pod重建及后续PVC持久化实验均待验证。
+
+⑧2026-12-11 用户报告已完成risk-service滚动更新步骤（done），未提供revision/环境变量输出，未独立验证。下一步rollout undo回到前一个Pod模板、等待Ready、确认LAB_RELEASE消失，再从17 YAML移除练习env块并apply同步；保留显式RollingUpdate策略。回滚仅恢复Deployment Pod模板，不恢复外部ConfigMap/Secret/数据库或本地文件；尚未验证回滚。
+
+⑧2026-12-11 用户报告限流测试及恢复步骤all are good（未独立检查）。下一步risk-service滚动更新实验：17 YAML显式RollingUpdate maxSurge=1/maxUnavailable=0，新增无业务作用的LAB_RELEASE=v2环境变量触发Pod模板更新，观察新Pod Ready后旧Pod退出、rollout history及环境变量；完成后再演示回滚及文件同步。尚未执行/验证更新与回滚，不表示真实新镜像发布或已证明零中断。
+
+⑧2026-12-11 用户报告Kong JWT插件绑定及无令牌/有效Alice令牌测试均符合预期，未独立检查。下一步创建28_kong-rate-limit-plugin.yaml，minute=5、limit_by=ip、policy=local，Ingress同时绑定banking-jwt与banking-rate-limit；验证同一窗口超过限额返回429及窗口重置后恢复，再将minute调回60。限流步骤尚未验证；local不提供跨Gateway副本共享计数，port-forward下IP不代表生产真实客户端IP。
+
+⑧2026-12-11 用户反馈JWT凭证及Consumer步骤all are good（用户报告，未独立检查集群）。下一步手动创建27_kong-jwt-plugin.yaml并在24 Ingress注解绑定banking-jwt；验证无令牌返回Kong Unauthorized消息、有效Alice令牌访问成功。插件创建、绑定及运行结果尚未验证。
+
+⑧2026-12-11 用户确认已取得当前Keycloak公钥。下一步由用户手动创建25_kong-jwt-credential.local.yaml与26_kong-consumer.yaml，将banking-lab issuer、RS256公钥凭证关联到issuer级Consumer；尚未应用验证，JWT插件也尚未绑定Ingress。
+
+⑧2026-12-11 用户提供跨namespace资源清单：无KongConsumer，仅default/rl-day4 rate-limiting KongPlugin。保留旧插件；下一步从当前banking-lab realm获取活动RS256签名公钥，供新的KIC JWT凭证使用，尚未创建或绑定JWT插件。
+
+⑧2026-12-11 用户报告Kong Ingress路由及通过入口访问的验证符合预期（all works）；此为用户报告，尚未独立检查。当前401由后端JWT校验提供，不能视为Kong JWT插件已生效。下一步迁移网关JWT配置：先核对共享Gateway已有KongConsumer/KongPlugin，避免重复issuer凭证，再读取当前Kubernetes Keycloak签名公钥，逐步创建凭证、Consumer、JWT插件并仅绑定banking-transfer Ingress；随后验证网关拒绝与后端授权，再配置限流。
+
+⑧用户确认Kong旧release已升级至revision2 deployed（revision1为2026-10-09）；default namespace有account.local/hello.local/transfer.local三条kong Ingress，Gateway API HTTPRoute未安装。保留旧路由，练习使用独立Host banking-lab.local；下一步创建24_transfer-service-ingress.yaml（banking-lab namespace、class kong、strip-path false、/api/accounts与/api/transfers Prefix至transfer-service8081），Kong proxy临时port-forward28000:80避免旧Compose18000冲突，通过Host请求测试路由及后端JWT。暂不加网关JWT插件/限流，随后单独验证；manager NodePort仍保留现状，是否禁用尚待处理。
+
+⑧用户提供kong namespace输出：controller/gateway两Pod均1/1 Running无重启；proxy ClusterIP、admin headless ClusterIP，但多个Service年龄62天（新Pod约2分钟），另有manager NodePort。不能认定全新安装或无既有路由；下一步检查Helm release list/history及现有Ingress、HTTPRoute（如API存在），确认是否复用旧release与现有配置，再配置练习入口。管理界面NodePort是否需要保留待核对，尚未验证KIC配置同步或代理请求。
+
+⑧用户渲染确认23_kong-values.yaml生效：KIC3.5.14、Gateway3.9.5（含init容器重复）。下一步用户预览生成资源kind，再helm upgrade --install kong kong/ingress固定0.24.0、显式docker-desktop context、kong namespace/create-namespace、values文件、wait及5分钟timeout。之后helm list/status和get pods,svc；尚未安装或验证运行。路由/JWT/限流仍待后续，当前不期待请求能到业务服务。
+
+⑧用户渲染确认0.24.0默认镜像KIC3.5/Gateway3.9。官方support页列K8s1.36推荐KIC3.5 LTS；已查官方发布KIC3.5.14及Kong OSS3.9.5。下一步手动创建23_kong-values.yaml，固定这两个patch镜像，controller/gateway各1副本及资源预算，Gateway proxy ClusterIP（后续本地port-forward），DB-less由Chart继承、Admin仅集群内供KIC管理。用helm template --kube-version1.36.1预览镜像；尚未安装，Helm4渲染已成功但运行验证待完成。
+
+⑧Kong仓库查询：用户输出kong/ingress最高列出0.24.0，APP VERSION3.9。官方tag源码确认该Chart依赖两个kong/kong 3.2.0子Chart（controller/gateway），采用分离KIC与DB-less Gateway。0.24.0作为候选固定版本，下一步用户helm show chart与helm template提取默认容器镜像；需核对实际KIC/Gateway版本及K8s1.36兼容性，不将appVersion或成功渲染当作兼容验证，尚未安装。
+
+⑧2026-12-11：用户明确确认昨天同event_id重投递去重测试通过；提供七个Pod均1/1 Running及Helm v4.3.0输出。消息验证待确认项已通过用户反馈收尾。下一步手动添加Kong官方Helm仓库、更新索引并查询kong/ingress Chart版本；暂不安装，待核对选定Chart、镜像及Kubernetes/Helm兼容性后固定版本、准备values并渲染。官方推荐kong/ingress用于KIC管理的DB-less Gateway，新Kong部署不直接挂载Compose的kong.yaml。
+
+**2026-12-11 恢复练习。** 后续对话使用英语。先检查当前Pod状态及Helm是否已安装，并核对昨天同event_id重复投递测试是否实际通过；未确认前不自动重发消息。随后继续Kong/KIC Helm部署。多副本和数据库生产部署专题保持阶段⑧总结前提醒，尚不展开改造。
 
 **2026-12-10 会话暂停，用户计划明天继续。** 三个业务服务已迁移，用户报告同步转账/权限/幂等、通知入库及消费者停机恢复验证通过。相同event_id重投递去重仅已给出指导，尚未收到明确通过反馈，明天先核对该结果，不自动重复执行重发。随后检查Helm可用性，按已批准顺序固定Kong/KIC Chart版本、准备values并渲染、安装、配置路由/JWT/限流，重新核对Keycloak签名公钥。之后完成滚动更新/回滚及Pod恢复/存储验证的待确认项、risk-service最小Helm Chart与资源归属迁移，汇总阶段⑧。总结前提醒上方多副本/数据库部署专题，再返回原遗漏项清单；不承诺明天完成全部，也未设置定时通知或停止服务。
 

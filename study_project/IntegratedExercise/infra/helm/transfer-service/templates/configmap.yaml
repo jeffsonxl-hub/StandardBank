@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: transfer-service-config
+  namespace: {{ .Release.Namespace }}
+data:
+  SERVER_PORT: {{ .Values.service.port | quote }}
+  {{- range $key, $value := .Values.config }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}

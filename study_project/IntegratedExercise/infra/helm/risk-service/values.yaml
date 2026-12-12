@@ -1,0 +1,22 @@
+replicaCount: 2
+
+jwt:
+  issuerUri: "http://localhost:18080/realms/banking-lab"
+  jwkSetUri: "http://keycloak:8080/realms/banking-lab/protocol/openid-connect/certs"
+  audiences: "risk-service"
+
+image:
+  repository: banking-lab/risk-service
+  tag: local
+  pullPolicy: Never
+
+service:
+  port: 8082
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi

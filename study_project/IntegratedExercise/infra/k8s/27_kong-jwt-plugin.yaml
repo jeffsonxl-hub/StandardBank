@@ -1,0 +1,14 @@
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: banking-jwt
+  namespace: banking-lab
+plugin: jwt
+config:
+  key_claim_name: iss
+  claims_to_verify:
+    - exp
+  header_names:
+    - authorization
+  uri_param_names: []
+  cookie_names: []

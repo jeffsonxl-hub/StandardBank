@@ -1,0 +1,11 @@
+apiVersion: configuration.konghq.com/v1
+kind: KongPlugin
+metadata:
+  name: banking-rate-limit
+  namespace: banking-lab
+plugin: rate-limiting
+config:
+  minute: 30
+  limit_by: ip
+  policy: local
+  hide_client_headers: false
