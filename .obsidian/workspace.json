@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "study_project/IntegratedExercise/docs/practise recap/stage_08_kubernetes_helm_deployment_review.md",
+                "file": "Java Core/Streams（流）.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "stage_08_kubernetes_helm_deployment_review"
+              "title": "Streams（流）"
             }
           }
         ]
@@ -190,24 +190,29 @@
   },
   "active": "14cfb105ef6b8d7b",
   "lastOpenFiles": [
+    "study_project/IntegratedExercise/infra/k8s/31_notification-service-ingress.yaml",
+    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationController.class",
+    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationRepository.class",
+    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationPageResponse.class",
+    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationService.class",
+    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification/NotificationResponse.class",
+    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/notification",
+    "study_project/IntegratedExercise/services/notification-service/src/main/java/com/example/banking/notification/notification/NotificationController.java",
+    "Java Core/Java_036_IO_Streams --to review.md",
+    "Redis/1. 字符串（String）.md",
+    "study_project/IntegratedExercise/services/notification-service/src/main/java/com/example/banking/notification/notification/NotificationPageResponse.java",
+    "study_project/IntegratedExercise/services/notification-service/src/main/java/com/example/banking/notification/notification/NotificationResponse.java",
+    "study_project/IntegratedExercise/services/notification-service/target/classes/com/example/banking/notification/message/TransferCompletedListener.class",
+    "study_project/IntegratedExercise/docs/practise recap/stage_08_01_connect_with_TLS.md",
+    "Spring Security/TLS.md",
+    "study_project/IntegratedExercise/docs/practise recap/stage_08_kubernetes_helm_deployment_review.md",
     "RabbitMQ/RabbitMQ工作原理.md",
     "Kubernetes/Kubernetes_Backend_Technical_Lead_Study_Guide.md",
-    "study_project/IntegratedExercise/infra/helm/notification-service/templates/deployment.yaml",
-    "study_project/IntegratedExercise/infra/helm/notification-service/templates/service.yaml",
-    "study_project/IntegratedExercise/infra/helm/notification-service/templates/configmap.yaml",
-    "study_project/IntegratedExercise/infra/helm/notification-service/values.yaml",
-    "study_project/IntegratedExercise/infra/helm/notification-service/Chart.yaml",
-    "study_project/IntegratedExercise/infra/helm/notification-service/templates",
-    "study_project/IntegratedExercise/infra/helm/notification-service",
-    "study_project/IntegratedExercise/infra/helm/transfer-service/templates/deployment.yaml",
-    "study_project/IntegratedExercise/infra/helm/transfer-service/templates/service.yaml",
-    "study_project/IntegratedExercise/infra/helm/transfer-service/templates/configmap.yaml~",
     "Kubernetes/K8S.md",
     "Pasted image 20261211231544.png",
     "Kubernetes/Helm_Study_Notes.md",
     "Pasted image 20261211231458.png",
     "study_project/IntegratedExercise/infra/k8s/Kong-deployment-in-K8S.md",
-    "Spring Security/TLS.md",
     "Spring Security/mTLS and DPoP.md",
     "Kubernetes/Kubernetes_Study_Guide.md",
     "RabbitMQ/RabbitMQ_Visual_Notes.md",
@@ -230,10 +235,6 @@
     "Redis/16. Redisson 分布式锁Diagram表示.md",
     "study_project/IntegratedExercise/docs/stage.md",
     "study_project/IntegratedExercise/stage.md",
-    "Redis/17. Bloom Filter.md",
-    "HTTP 状态码/HTTP 状态码一览.md",
-    "Full-Stack技术手册.md",
-    "architecture.md",
-    "Java Core/常用工具类.md"
+    "Redis/17. Bloom Filter.md"
   ]
 }

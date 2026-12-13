@@ -10,6 +10,14 @@ spring:
     username: notification_app
     password: ${NOTIFICATION_DB_PASSWORD:12345678}
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:18080/realms/banking-lab
+          audiences:
+            - notification-service
+
   rabbitmq:
     host: localhost
     port: 5672

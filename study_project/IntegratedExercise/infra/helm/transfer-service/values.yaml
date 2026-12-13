@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: banking-lab/transfer-service
-  tag: local
+  tag: redis-v1
   pullPolicy: Never
 
 service:
@@ -25,6 +25,12 @@ config:
 
   SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_TOKENURI: "http://keycloak:8080/realms/banking-lab/protocol/openid-connect/token"
 
+  SPRING_DATA_REDIS_HOST: "redis"
+  SPRING_DATA_REDIS_PORT: "6379"
+  SPRING_DATA_REDIS_CONNECTTIMEOUT: "500ms"
+  SPRING_DATA_REDIS_TIMEOUT: "500ms"
+  MANAGEMENT_HEALTH_REDIS_ENABLED: "false"
+
   RISK_BASE_URL: "http://risk-service:8082"
   MANAGEMENT_ENDPOINT_HEALTH_SHOWDETAILS: "never"
 
@@ -36,6 +42,9 @@ secrets:
   rabbitmq:
     name: rabbitmq-secret
     usernameKey: username
+    passwordKey: password
+  redis:
+    name: redis-secret
     passwordKey: password
 
 resources:

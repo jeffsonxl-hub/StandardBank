@@ -44,6 +44,11 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.secrets.rabbitmq.name | quote }}
                   key: {{ .Values.secrets.rabbitmq.passwordKey | quote }}
+            - name: SPRING_DATA_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.redis.name | quote }}
+                  key: {{ .Values.secrets.redis.passwordKey | quote }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           startupProbe:

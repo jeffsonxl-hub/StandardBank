@@ -16,17 +16,17 @@ import java.util.UUID;
 public class AccountController {
 
     private final AccountRepository accountRepository;
+    private final AccountService accountService;
 
-    public AccountController(AccountRepository accountRepository) {
+    public AccountController(AccountRepository accountRepository, AccountService accountService) {
         this.accountRepository = accountRepository;
+        this.accountService = accountService;
     }
 
     @GetMapping("/{id}")
     public AccountResponse getAccount(@PathVariable("id") UUID id,
                                       @AuthenticationPrincipal Jwt jwt) {
-        return accountRepository.findById(id,jwt.getSubject()).orElseThrow(()-> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Account not found!"
-        ));
+        return accountService.getAccount(id,jwt.getSubject());
     }
 
     @GetMapping("/{id}/balance")

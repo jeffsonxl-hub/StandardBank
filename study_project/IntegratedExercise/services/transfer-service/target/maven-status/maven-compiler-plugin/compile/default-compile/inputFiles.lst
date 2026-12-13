@@ -3,6 +3,7 @@ C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-ser
 C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\src\main\java\com\example\banking\transfer\account\AccountForTransfer.java
 C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\src\main\java\com\example\banking\transfer\account\AccountRepository.java
 C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\src\main\java\com\example\banking\transfer\account\AccountResponse.java
+C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\src\main\java\com\example\banking\transfer\account\AccountService.java
 C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\src\main\java\com\example\banking\transfer\messaging\RabbitTopologyConfig.java
 C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\src\main\java\com\example\banking\transfer\outbox\OutboxPublisher.java
 C:\Workspace\渣打银行\study_project\IntegratedExercise\services\transfer-service\src\main\java\com\example\banking\transfer\outbox\OutboxRepository.java

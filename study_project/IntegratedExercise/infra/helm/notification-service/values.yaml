@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   repository: banking-lab/notification-service
-  tag: local
+  tag: query-v2
   pullPolicy: Never
 
 service:
@@ -19,6 +19,10 @@ config:
   SPRING_RABBITMQ_PORT: "5672"
   SPRING_RABBITMQ_VIRTUALHOST: "banking-lab"
   SPRING_RABBITMQ_LISTENER_SIMPLE_AUTOSTARTUP: "true"
+
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: "http://localhost:18080/realms/banking-lab"
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: "http://keycloak:8080/realms/banking-lab/protocol/openid-connect/certs"
+  SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES: "notification-service"
 
   MANAGEMENT_ENDPOINT_HEALTH_SHOWDETAILS: "never"
 

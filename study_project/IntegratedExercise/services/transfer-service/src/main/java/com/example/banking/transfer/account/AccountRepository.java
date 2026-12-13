@@ -88,4 +88,13 @@ public class AccountRepository {
                 id, jwt.getSubject()
         ).stream().findFirst();
     }
+
+    public Boolean existByIdAndOwnerSub(UUID id, String ownerSub) {
+        String sql = """
+            SELECT EXISTS (SELECT 1 FROM account 
+            WHERE id = ? AND owner_sub = ?)
+        """;
+        Boolean exist = jdbcTemplate.queryForObject(sql, Boolean.class, id, ownerSub);
+        return Boolean.TRUE.equals(exist);
+    }
 }

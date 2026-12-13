@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: banking-notification
+  namespace: banking-lab
+  annotations:
+    konghq.com/strip-path: "false"
+    konghq.com/plugins: banking-jwt,banking-rate-limit
+spec:
+  ingressClassName: kong
+  rules:
+    - host: banking-lab.local
+      http:
+        paths:
+          - path: /api/notifications
+            pathType: Prefix
+            backend:
+              service:
+                name: notification-service
+                port:
+                  number: 8083

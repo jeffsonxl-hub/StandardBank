@@ -1,6 +1,6 @@
 # 银行微服务综合练习：任务计划与进度
 
-最后更新：2026-12-12。
+最后更新：2026-12-13。
 
 ## 执行方式
 
@@ -37,6 +37,82 @@
 - [ ] 输出适合本练习的学习架构与生产参考架构对照图，列出必要改动、推荐验证及本阶段暂缓项；由用户确认后再安排实现。
 
 ## 当前进度
+
+2026-12-13 用户在显式Host检查后反馈works，按用户报告Kong通知路由匹配已恢复，推测此前Host不匹配但未提供具体输出不作根因定论。下一步在Postman固定Host banking-lab.local，验证无Token401、Alice/Bob正确audience令牌200且仅本人记录，认证后size0返回400；对照集群MySQL已知收件人记录，不能凭双空列表证明隔离。通知查询完整收尾仍待本轮明确反馈。
+
+2026-12-13 用户通过Kong通知请求收到no Route matched with those values，尚未进入后端/JWT阶段。下一步核对显式Host banking-lab.local与实际Ingress对象（namespace/class/host/path/backend），先用无Token curl验证路由匹配时应转为401；若仍无路由再检查KIC同步事件。通知Kong链路尚未通过，不重启应用。
+
+2026-12-13 用户报告query-v2重新构建部署后通知接口works，按用户报告直连检查通过（未提供具体状态码）。旧JAR构建问题通过重新package并构建新tag后消失。下一步用户创建31_notification-service-ingress.yaml（独立Ingress banking-notification，host banking-lab.local、路径/api/notifications、backend notification-service:8083、复用banking-jwt/banking-rate-limit），apply后通过Kong28000验证有效用户Token200、无Token401。应用Deployment/Service/ConfigMap仍Helm管理，Ingress沿用外部YAML管理；尚未配置该路由。
+
+2026-12-13 用户提供重新package后的jar tf输出，确认NotificationController、NotificationPageResponse及SecurityConfig三类已包含。下一步用户构建notification-service:query-v2，导入节点containerd，Chart改tag query-v2并helm upgrade；新Pod Ready后重新建立18083服务转发，验证无Token401、有正确用户Token200。旧Pod专属18084隧道随替换失效，不复用；尚未部署验证。
+
+2026-12-13 新证据：只读查看本地target/notification-service-0.0.1-SNAPSHOT.jar最后修改时间为12月8日，Controller/SecurityConfig为12月13日；jar tf确认旧JAR不含NotificationController、SecurityConfig、NotificationPageResponse或spring-security库。Dockerfile直接COPY target/*.jar，因此旧打包产物是query-v1遗漏新功能的明确构建链风险及当前最强解释，未直接检查Pod内JAR。下一步用户先mvn package（非compile）并jar tf验证新类，然后构建新标签query-v2/import/Helm升级，勿仅重启旧镜像。
+
+2026-12-13 用户报告确切Pod新端口测试无认证仍404（尚未取得原始请求输出），与当前SecurityConfig预期401不符。下一步以curl.exe显式无Authorization GET18084核对，再从该Pod复制/app/app.jar只读检查是否包含NotificationController.class及security/SecurityConfig.class；优先验证镜像构建产物是否完整，不先重启或修改安全规则。根因未确认。
+
+2026-12-13 用户实际输出确认notification Helm revision2 deployed、Deployment1/1、Pod notification-service-695d66d979-7kvp2运行query-v1，imageID sha256:761631a1a9981eb18ad82b7d3e4bd5c15d401da642b42c2cfd061fa51aa9add2。404根因仍未定位；tag正确不证明包内最新Controller，manifest digest与运行imageID不同不直接认定不匹配。下一步对该确切Pod新建18084端口转发，分别无Token及有效Token GET通知以排除旧隧道/目标错误；若仍404再查实际镜像内编译注解和映射。
+
+2026-12-13 用户报告通知GET返回Spring404。只读确认当前Controller已有@GetMapping、包扫描范围正确、Chart tag为query-v1，但实际release/Pod镜像尚未提供。下一步用户核对helm status及Pod实际image/imageID，并确认GET实际URL18083与port-forward目标；尚未定位，不盲目重启或重建。Kong未新增，集群查询验证暂停于排障。
+
+2026-12-13 用户要求继续，notification helm upgrade/Pod/镜像输出未提供，不标记部署通过。下一步用户核对Ready及镜像query-v1，再port-forward集群notification Service到18083，以实际集群Keycloak新Token验证GET通知200、无Token401及Alice/Bob归属；本机18083区别本地8083。Kong路由尚未新增。
+
+2026-12-13 用户实际输出确认notification-service:query-v1 linux/amd64已导入Kubernetes节点containerd。下一步用户将notification Chart image.tag改query-v1，lint后helm upgrade现有release（--server-side=false --wait），核对Pod Ready及Deployment镜像。尚未升级验证，之后先直连集群服务验证JWT查询，再新增Kong通知路由。
+
+2026-12-13 用户确认notification Helm渲染输出中可见三个JWT配置，按用户报告通过；本地边界及集群Keycloak audience仍未单独反馈。下一步用户package notification模块、构建query-v1 linux/amd64镜像、经cmd二进制管道导入desktop-control-plane containerd并核对；尚未构建或升级release。镜像导入后再改Chart tag及helm upgrade。
+
+2026-12-13 用户要求继续准备迁移，本地通知边界测试未明确报告通过，保留待确认。只读核对notification Helm config遍历模板与现有Secret/探针；下一步用户在values.config添加JWT issuer、集群JWK地址及notification-service audience，lint/template验证。暂不改镜像tag或upgrade，Keycloak实际集群令牌audience亦需核对；准备完成后构建导入新镜像再部署。
+
+2026-12-13 用户报告补注解后本地通知查询Alice/Bob响应符合预期，按用户报告通过；未提供具体items，不能单凭空列表证明身份隔离。下一步手动验证无Token401、有效Token分页越界400、size1分页/hasNext，并以本地MySQL已知recipient_sub/event_id对照用户结果验证归属。通过后迁移notification Helm JWT设置及镜像，再配置Kong路由。尚未进行本轮边界验证。
+
+2026-12-13 只读检查发现NotificationController.getNotifications遗漏@GetMapping及其import，当前无法注册GET处理方法，编译不能发现该缺失。Service分页实现和SecurityConfig符合指导。下一步用户补注解，编译重启本地8083，以包含notification-service audience的用户Token访问通知接口，确认200分页响应；之后进行身份隔离/分页边界验证。尚未验证运行。
+
+2026-12-13 只读确认NotificationResponse及Repository本人过滤/稳定排序/参数化分页与UTC转换已按指导创建，未独立编译。下一步用户创建NotificationPageResponse、Service.getNotifications（long offset、size+1判断hasNext、最多返回size条）、Controller GET /api/notifications（JWT sub、page>=0、size1..100、默认0/10）；原消费事务保持。编译与本地运行结果待验证。
+
+2026-12-13 用户确认新用户access token可见transfer-service和notification-service两个audience，按用户报告通过。下一步手动创建NotificationResponse record及Repository.findByRecipientSub(recipientSub,limit,offset)：参数化SQL按recipient_sub过滤、created_at DESC/event_id DESC稳定排序、MySQL DATETIME按既有UTC约定转Instant、金额字符串。后续Controller从JWT提取sub并校验分页，Service通过多取1条给hasNext；本步尚未编译或运行。
+
+2026-12-13 用户要求继续，上一轮health/无令牌401尚未明确报告。下一步在当前本地应用使用的Keycloak realm banking-lab中，为banking-lab-cli dedicated scope增加Audience mapper（custom audience notification-service，access token开启，ID token关闭），保留transfer-service原audience；重新以Authorization Code+PKCE获取用户access token并本地解码核对aud，不修改transfer-service服务账户令牌。此项尚未验证，后续迁移需同步实际集群Realm及导入配置。
+
+2026-12-13 只读确认notification JWT Resource Server依赖已加入，未收到compile明确结果。下一步用户配置本地issuer及notification-service audience，创建SecurityConfig（无状态Bearer、仅GET通知认证、health匿名、其余拒绝），编译启动并验证health200、无Token通知路径401。通知Controller尚未创建，401仅证明过滤器保护；Keycloak audience配置与有效令牌验证随后进行。未改Kubernetes。
+
+2026-12-13 开始通知本人分页查询补漏，只读确认notification表已有recipient_sub和(recipient_sub,created_at)索引，现有服务仅消费入库、尚无HTTP查询/安全配置，pom无JWT Resource Server依赖。下一步用户先添加spring-boot-starter-security-oauth2-resource-server并compile；之后配置issuer/notification-service audience与SecurityFilterChain，再实现以JWT sub过滤的分页查询。先本地验证，尚未改Kong或Helm。查询按事件实际recipient_sub归属，不假定转账发起人即通知接收人。
+
+2026-12-13 用户确认Kubernetes Redis缩容停机时账户GET仍200、transfer保持Ready，恢复后缓存重新写入，按用户报告通过。Redis核心接入/授权与降级练习完成；60秒TTL及hit日志逐项结果此前未明确提供，保留待确认。按原补漏顺序下一项为通知本人分页查询（JWT/audience、Kong路由、越权），继续先本地Docker/Spring Boot验证再镜像及Helm迁移。risk短暂503根因仍未知。
+
+2026-12-13 用户报告重试转账成功且在Kubernetes Redis看到缓存记录，按用户报告确认集群缓存写入；此前risk503自行恢复但根因未知，不标记修复。下一步手动将非Helm管理的Redis Deployment临时scale0，等待Pod消失，通过Kong以Alice令牌GET本人账户应200且transfer保持Ready，随后scale1恢复并确认缓存重新写入；用于验证可选缓存故障降级与health策略。尚未执行此轮验证。
+
+2026-12-13 用户确认集群GET账户成功但POST转账返回Risk service authentication or call failed 503。该消息同时覆盖OAuth2取令牌及risk HTTP调用异常，根因未定位，不建议盲目重启。下一步用户重现后提供transfer/risk各Pod近期日志及Pod状态；GET成功不证明Redis命中，原集群缓存验证保留待完成。只读检查源码取令牌与risk调用均有超时，当前catch未显式记录异常，若日志不足再补最小诊断日志。
+
+2026-12-13 用户实际输出确认transfer新Pod 1/1 Running、0重启，Deployment镜像banking-lab/transfer-service:redis-v1。未提供helm输出，不单独确认release状态。下一步用户进入Kubernetes Redis认证CLI，DEL单个Alice缓存键，通过现有Kong入口以Alice令牌GET账户，核对JSON和TTL以证明应用接入集群Redis；不以Pod Ready推断缓存正常。集群cache及故障降级验证尚未完成。
+
+2026-12-13 用户实际输出确认transfer-service:redis-v1已导入desktop-control-plane的k8s.io containerd（linux/amd64）。只读确认Chart Redis主机/端口/超时/健康策略及Secret引用已配置，image.tag仍local。下一步用户改tag为redis-v1，lint后helm upgrade（沿用--server-side=false），核对Pod Ready和实际镜像；Recreate会短暂中断。部署与集群缓存业务验证尚未完成。
+
+2026-12-13 用户要求继续，Helm lint/template结果尚未明确报告。下一步用户package transfer模块并构建新标签redis-v1镜像，按现有Docker Desktop kind节点desktop-control-plane流程经cmd二进制管道导入containerd，检查镜像存在；保留旧local镜像。构建/导入尚未验证，之后核对Chart再升级，当前未部署。
+
+2026-12-13 用户报告上一轮归属保护、Redis停机降级及恢复均符合预期，按用户报告通过，未独立执行；此前cache hit/TTL未单独提供输出，仍待明确。按已确认本地先行顺序返回Kubernetes迁移，当前只读Chart尚无Redis设置。下一步用户在transfer Chart增加redis:6379及超时、Secret引用、关闭Redis健康贡献避免可选缓存影响现有整体health就绪；仅lint/template，镜像重建导入与helm upgrade随后进行。
+
+2026-12-13 用户要求继续，未明确提供cache miss/hit/TTL验证结果，保留未确认。下一步手动验证Alice缓存已存在时Bob访问Alice账户404；停止Compose Redis后Alice本人请求仍200并有缓存失败日志，之后启动Redis恢复并核对新请求及缓存写入。测试直接访问本地8081，不经过Kong/Kubernetes；健康端点可能DOWN与业务fallback分开判断。上述测试尚未报告通过。
+
+2026-12-13 只读确认AccountService已加入cached非null才返回，源码修正完成；下一步用户启用该类DEBUG日志、重启本地应用，进入Compose Redis认证CLI清除单个Alice缓存键，以Alice令牌请求验证miss写入JSON/TTL、第二次请求hit日志及TTL不刷新、停止请求65秒后TTL=-2。这些运行结果尚未验证；归属保护与Redis停机降级随后验证。
+
+2026-12-13 按用户要求只读检查AccountService/Controller/Repository：已移除通用RedisTemplate、缓存miss先判null、读写缓存异常捕获且DB操作在catch范围外、TTL60秒、Controller正确调用Service且余额仍查DB。主要修正正确；反序列化JSON字面null仍可能返回空响应，建议cached非null才返回。未运行编译或测试，实际缓存命中/过期/归属/降级仍待手动验证。
+
+2026-12-13 用户反馈works后只读审查发现当前AccountService偏离示例：同时注入两类RedisTemplate、使用通用模板、get(...).toString()在缓存miss时NPE、无缓存异常降级。不能据编译成功标记缓存功能通过。下一步用户删除通用RedisTemplate并替换getAccount使用StringRedisTemplate、先判null、仅缓存读写捕获DataAccessException/JacksonException；随后本地重新编译启动并验证首次miss，尚未通过。
+
+2026-12-13 只读确认AccountRepository已有existByIdAndOwnerSub（实际命名无s，返回Boolean），尚未收到独立编译输出。下一步手动创建AccountService，沿用该方法名，先DB归属校验，再StringRedisTemplate与Jackson3 JSON读写、60秒TTL，仅捕获缓存操作的DataAccessException/JacksonException回退；Controller账户信息接口改走Service，余额接口保留Repository。新增代码编译及运行结果待用户反馈。
+
+2026-12-13 用户提供本地Spring Boot Actuator实际输出：redis7.4.12、db、rabbit及整体UP，确认应用到Docker Redis连接认证成功，未实现缓存。下一步用户在AccountRepository增加existsByIdAndOwnerSub数据库归属查询并编译；随后AccountService先归属校验，再Redis账户基本信息读写（60秒TTL）、异常回退DB。余额及转账校验继续直接数据库。此方案主要用于学习，缓存命中仍有数据库授权查询，不声称消除DB访问。
+
+2026-12-13 用户明确调整Redis练习顺序：先Docker Compose基础设施、Spring Boot本地application配置、连接及缓存/降级验证，通过后才迁移Kubernetes/Helm；此前Helm配置建议暂缓部署。用户要求继续，本地Compose健康未提供具体输出，不作独立验证结论。下一步用户在transfer application.yaml的spring下添加Redis localhost:16379、密码环境变量REDIS_PASSWORD、connect/read各500ms；IDE运行配置设置密码，启动后通过本地Actuator redis组件UP验证。此时保留Redis健康贡献用于连接诊断；Kubernetes可选缓存就绪策略留迁移阶段处理。
+
+2026-12-13 用户报告Redis依赖添加后BUILD SUCCESS，按用户报告编译通过。下一步手动修改transfer Helm values及Deployment模板：redis:6379、connect/read各500ms、redis-secret/password引用；禁用Redis健康贡献，避免当前/actuator/health就绪探针因可选缓存故障摘除服务。先lint/template验证，尚不upgrade；后续业务代码负责降级并验证连接及故障场景。
+
+2026-12-13 用户提供Redis Pod内认证redis-cli ping的实际PONG输出，确认该连接认证成功；尚未验证transfer到Redis的Service连接。下一步用户手动为transfer-service添加spring-boot-starter-data-redis并执行模块compile；之后通过现有Helm Chart配置连接与Secret引用，再实现账户基本信息缓存。依赖添加、编译与应用接入尚未验证。
+
+2026-12-13 用户报告Redis Secret创建和元信息检查成功，按用户报告通过。下一步手动创建30_redis.yaml：单副本Deployment、ClusterIP Service、引用redis-secret、关闭RDB/AOF、不设PVC、128mb/allkeys-lru与256Mi容器限制、认证PING探针；rollout及PONG待用户验证。应用尚未接入Redis，三个应用仍通过Helm管理。
+
+2026-12-13 用户提供kubectl实际输出：transfer/notification各1副本Available，risk2副本Available；banking-lab所列Deployment、StatefulSet、Service无Redis。尚未提供helm list结果，不据此独立确认release状态。下一步用户创建Redis本地Secret文件并apply，仅查询Secret元信息验证；Redis按缓存用途部署单副本Deployment和ClusterIP Service、不持久化，沿用现有基础设施YAML管理方式，三个应用继续Helm管理。尚未创建Redis资源。
+
+2026-12-13 用户确认继续阶段八之后的补漏练习，并强调transfer-service、risk-service、notification-service由Helm管理。下一步从Redis账户基本信息缓存开始：先由用户只读检查集群现有Redis资源与Helm release，再指导部署及应用接入；三个应用的配置和部署变更通过现有Chart，不重新apply旧应用YAML。缓存不包含余额，账户归属仍由数据库校验，Redis不可用时回退数据库；具体接入尚未实施或验证。
 
 ⑧2026-12-12 按用户授权创建英文回顾 docs/practise recap/stage_08_kubernetes_helm_deployment_review.md：按整体架构、基础设施/存储、镜像、应用配置、服务发现、认证、Kong、Helm、验证排障及日常流程展开，末尾分步骤命令速查表。关键概念及重要配置片段标题加粗；根据当前文件核对risk replicas=2、Kong限流30/min、transfer Recreate及三个chart的Secret引用。仅维护文档，未运行部署或练习；阶段八学习范围完成，未验证项目仍明确保留。后续可以该文档逐节简短讲解，生产多副本和数据库专题仍在To-Do。
 
