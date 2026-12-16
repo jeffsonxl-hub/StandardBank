@@ -1,5 +1,6 @@
 package com.example.banking.transfer.transfer;
 
+import com.example.banking.transfer.reservation.FundsReservationService;
 import com.example.banking.transfer.risk.RiskClient;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +26,7 @@ import static org.mockito.Mockito.doAnswer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @Transactional
 public class TransferServiceIntegrationTest {
     @Autowired
@@ -33,6 +34,9 @@ public class TransferServiceIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private FundsReservationService fundsReservationService;
 
     @MockitoBean
     private RiskClient riskClient;
@@ -448,5 +452,526 @@ public class TransferServiceIntegrationTest {
                     fromId, toId
             );
         }
+    }
+
+    @Test
+    void rejectsTransferWhenFundsAreReserved() {
+        UUID fromId = UUID.randomUUID();
+        UUID toId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(fromId, initiatorSub, "1500.00");
+        createAccount(toId, "test-recipient", "500.00");
+
+        jdbcTemplate.update("""
+        INSERT INTO funds_reservation (
+            saga_id, account_id, initiator_sub,
+            amount, currency, status
+        )
+        VALUES (?, ?, ?, ?, 'CNY', 'RESERVED')
+        """,
+                UUID.randomUUID(),
+                fromId,
+                initiatorSub,
+                new BigDecimal("1000.00")
+        );
+
+        TransferRequest request = new TransferRequest(
+                fromId,
+                toId,
+                new BigDecimal("600.00"),
+                "CNY"
+        );
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> transferService.transfer(
+                        initiatorSub,
+                        UUID.randomUUID().toString(),
+                        request
+                )
+        );
+
+        assertEquals(422, exception.getStatusCode().value());
+        assertEquals(new BigDecimal("1500.00"), balanceOf(fromId));
+        assertEquals(new BigDecimal("500.00"), balanceOf(toId));
+    }
+
+    @Test
+    void reservesFundsWithoutDebitingAccount() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        var reservation = fundsReservationService.reserveFunds(
+                sagaId,
+                accountId,
+                initiatorSub,
+                new BigDecimal("1000.00"),
+                "CNY"
+        );
+
+        assertNotNull(reservation);
+        assertEquals(sagaId, reservation.sagaId());
+        assertEquals(accountId, reservation.accountId());
+        assertEquals("RESERVED", reservation.status());
+
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        Long count = jdbcTemplate.queryForObject("""
+        SELECT COUNT(*)
+        FROM funds_reservation
+        WHERE saga_id = ?
+          AND account_id = ?
+          AND initiator_sub = ?
+          AND amount = 1000.00
+          AND currency = 'CNY'
+          AND status = 'RESERVED'
+        """,
+                Long.class,
+                sagaId,
+                accountId,
+                initiatorSub
+        );
+
+        assertEquals(1L, count.longValue());
+    }
+
+    @Test
+    void rejectsReservationWhenAvailableFundsAreInsufficient() {
+        UUID accountId = UUID.randomUUID();
+        UUID rejectedSagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                UUID.randomUUID(), accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> fundsReservationService.reserveFunds(
+                        rejectedSagaId, accountId, initiatorSub,
+                        new BigDecimal("600.00"), "CNY"
+                )
+        );
+
+        assertEquals(422, exception.getStatusCode().value());
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        Long count = jdbcTemplate.queryForObject("""
+        SELECT COUNT(*)
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                Long.class,
+                rejectedSagaId
+        );
+
+        assertEquals(0L, count.longValue());
+    }
+
+
+
+    @Test
+    void repeatingReservationDoesNotReserveTwice() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        var first = fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        var repeated = fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        assertEquals(first, repeated);
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        Long count = jdbcTemplate.queryForObject("""
+        SELECT COUNT(*)
+        FROM funds_reservation
+        WHERE account_id = ?
+        """,
+                Long.class,
+                accountId
+        );
+
+        BigDecimal reservedAmount = jdbcTemplate.queryForObject("""
+        SELECT COALESCE(SUM(amount), 0)
+        FROM funds_reservation
+        WHERE account_id = ?
+          AND status = 'RESERVED'
+        """,
+                BigDecimal.class,
+                accountId
+        );
+
+        assertEquals(1L, count.longValue());
+        assertEquals(new BigDecimal("1000.00"), reservedAmount);
+    }
+
+    @Test
+    void rejectsChangedReservationWithSameSagaId() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> fundsReservationService.reserveFunds(
+                        sagaId, accountId, initiatorSub,
+                        new BigDecimal("200.00"), "CNY"
+                )
+        );
+
+        assertEquals(409, exception.getStatusCode().value());
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        BigDecimal storedAmount = jdbcTemplate.queryForObject("""
+        SELECT amount
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                BigDecimal.class,
+                sagaId
+        );
+
+        String storedStatus = jdbcTemplate.queryForObject("""
+        SELECT status
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals(new BigDecimal("1000.00"), storedAmount);
+        assertEquals("RESERVED", storedStatus);
+    }
+
+    @Test
+    void rejectsReservationFromAnotherUsersAccount() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+
+        createAccount(accountId, "account-owner", "1500.00");
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> fundsReservationService.reserveFunds(
+                        sagaId, accountId, "another-user",
+                        new BigDecimal("1000.00"), "CNY"
+                )
+        );
+
+        assertEquals(403, exception.getStatusCode().value());
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        Long count = jdbcTemplate.queryForObject("""
+        SELECT COUNT(*)
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                Long.class,
+                sagaId
+        );
+
+        assertEquals(0L, count.longValue());
+    }
+
+    @Test
+    void releasesFundsWithoutChangingBalance() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        var released = fundsReservationService.releaseFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        assertNotNull(released);
+        assertEquals(sagaId, released.sagaId());
+        assertEquals("RELEASED", released.status());
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        String storedStatus = jdbcTemplate.queryForObject("""
+        SELECT status
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals("RELEASED", storedStatus);
+
+        // All funds should now be available for a new reservation.
+        var newReservation = fundsReservationService.reserveFunds(
+                UUID.randomUUID(), accountId, initiatorSub,
+                new BigDecimal("1500.00"), "CNY"
+        );
+
+        assertEquals("RESERVED", newReservation.status());
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+    }
+
+
+    @Test
+    void rejectsReleaseForDifferentAccount() {
+        UUID accountA = UUID.randomUUID();
+        UUID accountB = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountA, initiatorSub, "1500.00");
+        createAccount(accountB, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountA, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> fundsReservationService.releaseFunds(
+                        sagaId, accountB, initiatorSub
+                )
+        );
+
+        assertEquals(403, exception.getStatusCode().value());
+
+        String status = jdbcTemplate.queryForObject("""
+        SELECT status
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals("RESERVED", status);
+    }
+
+    @Test
+    void repeatingReleaseDoesNotChangeBalance() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        var first = fundsReservationService.releaseFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        var repeated = fundsReservationService.releaseFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        assertEquals("RELEASED", first.status());
+        assertEquals(first, repeated);
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        String status = jdbcTemplate.queryForObject("""
+        SELECT status
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals("RELEASED", status);
+    }
+
+    @Test
+    void lateReservationDoesNotReopenReleasedFunds() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        fundsReservationService.releaseFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        var repeated = fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        assertEquals("RELEASED", repeated.status());
+        assertEquals(new BigDecimal("1500.00"), balanceOf(accountId));
+
+        String status = jdbcTemplate.queryForObject("""
+        SELECT status
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals("RELEASED", status);
+    }
+
+    @Test
+    void capturesReservedFunds() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        var captured = fundsReservationService.captureFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        assertNotNull(captured);
+        assertEquals(sagaId, captured.sagaId());
+        assertEquals("CAPTURED", captured.status());
+        assertEquals(new BigDecimal("500.00"), balanceOf(accountId));
+
+        String storedStatus = jdbcTemplate.queryForObject("""
+        SELECT status
+        FROM funds_reservation
+        WHERE saga_id = ?
+        """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals("CAPTURED", storedStatus);
+
+        BigDecimal reservedAmount = jdbcTemplate.queryForObject("""
+        SELECT COALESCE(SUM(amount), 0)
+        FROM funds_reservation
+        WHERE account_id = ?
+          AND status = 'RESERVED'
+        """,
+                BigDecimal.class,
+                accountId
+        );
+
+        assertEquals(0, reservedAmount.compareTo(BigDecimal.ZERO));
+    }
+
+    @Test
+    void repeatingCaptureDoesNotDebitTwice() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        var first = fundsReservationService.captureFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        assertEquals("CAPTURED", first.status());
+        assertEquals(new BigDecimal("500.00"), balanceOf(accountId));
+
+        var repeated = fundsReservationService.captureFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        assertEquals(first, repeated);
+        assertEquals(new BigDecimal("500.00"), balanceOf(accountId));
+
+        String storedStatus = jdbcTemplate.queryForObject("""
+            SELECT status
+            FROM funds_reservation
+            WHERE saga_id = ?
+            """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals("CAPTURED", storedStatus);
+    }
+
+    @Test
+    void rejectsReleaseAfterCapture() {
+        UUID accountId = UUID.randomUUID();
+        UUID sagaId = UUID.randomUUID();
+        String initiatorSub = "test-initiator";
+
+        createAccount(accountId, initiatorSub, "1500.00");
+
+        fundsReservationService.reserveFunds(
+                sagaId, accountId, initiatorSub,
+                new BigDecimal("1000.00"), "CNY"
+        );
+
+        fundsReservationService.captureFunds(
+                sagaId, accountId, initiatorSub
+        );
+
+        var exception = assertThrows(
+                ResponseStatusException.class,
+                () -> fundsReservationService.releaseFunds(
+                        sagaId, accountId, initiatorSub
+                )
+        );
+
+        assertEquals(409, exception.getStatusCode().value());
+        assertEquals(new BigDecimal("500.00"), balanceOf(accountId));
+
+        String storedStatus = jdbcTemplate.queryForObject("""
+            SELECT status
+            FROM funds_reservation
+            WHERE saga_id = ?
+            """,
+                String.class,
+                sagaId
+        );
+
+        assertEquals("CAPTURED", storedStatus);
     }
 }

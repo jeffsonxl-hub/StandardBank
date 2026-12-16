@@ -61,6 +61,28 @@ public class AccountRepository {
         );
     }
 
+
+    public Optional<AccountForTransfer> lockAccount(UUID accountId) {
+        String sql = """
+        SELECT id, owner_sub, currency, balance, status
+        FROM account
+        WHERE id = ?
+        FOR UPDATE
+        """;
+
+        return jdbcTemplate.query(
+                sql,
+                (rs, rowNum) -> new AccountForTransfer(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("owner_sub"),
+                        rs.getString("currency"),
+                        rs.getBigDecimal("balance"),
+                        rs.getString("status")
+                ),
+                accountId
+        ).stream().findFirst();
+    }
+
     public void updateBalance(UUID accountId, BigDecimal balance) {
         String sql = """
             UPDATE account

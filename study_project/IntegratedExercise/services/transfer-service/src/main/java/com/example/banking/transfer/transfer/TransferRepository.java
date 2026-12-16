@@ -4,6 +4,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -72,4 +73,21 @@ public class TransferRepository {
                 transferRequest.currency()
         ).stream().findFirst();
     }
+
+    public BigDecimal sumReservedAmount(UUID accountId) {
+        String sql = """
+        SELECT COALESCE(SUM(amount), 0)
+        FROM funds_reservation
+        WHERE account_id = ?
+          AND status = 'RESERVED'
+        """;
+
+        return jdbcTemplate.queryForObject(
+                sql,
+                BigDecimal.class,
+                accountId
+        );
+    }
+
+
 }

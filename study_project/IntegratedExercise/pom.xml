@@ -29,5 +29,6 @@
         <module>services/transfer-service</module>
         <module>services/risk-service</module>
         <module>services/notification-service</module>
+        <module>services/deposit-service</module>
     </modules>
 </project>

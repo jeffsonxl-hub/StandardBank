@@ -1,6 +1,6 @@
 # 银行微服务综合练习：任务计划与进度
 
-最后更新：2026-12-13。
+最后更新：2026-12-16。
 
 ## 执行方式
 
@@ -36,7 +36,160 @@
 - [ ] 数据库与微服务协作：内外部DNS/连接地址、是否需要Kubernetes Service抽象及其边界、网络/TLS/Secret/连接池、写入口与只读入口、复制延迟及转账一致性；PVC/PV与实际存储、复制高可用、备份/PITR分别解决什么问题。
 - [ ] 输出适合本练习的学习架构与生产参考架构对照图，列出必要改动、推荐验证及本阶段暂缓项；由用户确认后再安排实现。
 
+## Saga 后续指导顺序（2026-12-16 用户调整）
+
+以本节覆盖历史进度条目中的“下一步”。保留已有业务代码，由用户手动操作，每次只推进一个小步骤。
+
+1. 明确正常路径的状态含义、推进条件和下一步动作（用户已表示理解，非实现验证）。
+2. 补齐补偿路径：哪些明确失败需要释放、何时等待补偿确认（已提供规则指导，非实现验证）。
+3. 明确超时与重启恢复：区分未知结果和明确拒绝，规定重试及查询方式（已提供规则指导，非实现验证）。
+4. 明确终态规则：何时可以COMPLETED/FAILED，如何处理重复或迟到结果（已提供规则指导，非实现验证）。
+5. 规则梳理完成后，再将已有代码逐项对应到规则，列出缺口，保留可复用实现（源码映射已完成，非运行验证）。
+6. 按缺口继续实现协调逻辑，恢复Outbox/消息步骤；不推倒重写（当前：用户启用deposit调度、仅在应用运行参数激活local并验证待发命令入队）。
+
+Outbox V2迁移文件已由2026-12-16只读检查确认存在；用户对数据库迁移确认步骤反馈“ready now”，按上下文记录用户报告就绪，未提供原始查询结果、助手未独立查库。规则及代码映射已覆盖，开始指导首条reserve命令Outbox写入。资金操作剩余专项验证仍为按用户要求暂缓，不记为通过。
+
 ## 当前进度
+
+2026-12-16 用户表示got it并继续，恢复英文小步指导。只读确认publisher正确发送到COMMAND_EXCHANGE、markPublished已保存，local profile保留，Application仍未EnableScheduling；未提供编译/发布结果。本次指导用户给DepositServiceApplication加EnableScheduling import/注解，仅在应用运行配置的Program arguments加--spring.profiles.active=local，不写入全局YAML/测试参数，然后编译重启。定时器会发布之前已保存的待发命令，无需重复插入或新建请求；约5–10秒后核对Published event日志、目标Saga的Outbox.published_at非空、banking-lab vhost的transfer.funds.reserve.v1有Ready消息，Saga仍RESERVING_FUNDS。已有多条待发会一并发送，不能要求队列恰好1条；目前尚无消费者。结果待用户反馈，助手未编译/启动/发布/查库，不记为发布通过。下一步准备transfer接收侧的安全幂等处理及持久化结果，不提前无去重地接资金消费者。
+
+2026-12-16 用户请求用中文解释OutboxPublisher，本次仅解释、不推进新的实现步骤。只读确认deposit OutboxPublisher已复制并正确引用SagaRabbitTopologyConfig.COMMAND_EXCHANGE，markPublished也已保存，修正此前缺失记录；未提供编译/运行结果。讲解读取最多20条待发、local profile与启用调度前提、initialDelay/fixedDelay（上次执行结束后间隔）、JSON/稳定messageId/PERSISTENT、独立CorrelationData与5秒确认、ack与unroutable return分别检查、成功标记、异常停止本批重试及中断标记。强调broker接收不等于资金完成；发送成功后标记前崩溃可重复投递，因此接收端须幂等，command ID与每次发送确认关联不同。当前保存Application仍无EnableScheduling，未将发布记为启用或通过。原下一步仍为用户编译确认后启用调度及运行local profile，再核对队列/Outbox/Saga；助手未执行。
+
+2026-12-16 用户反馈topology all are good，记录用户报告exchange/queue/binding正常，无原始UI证据；只读确认SagaRabbitTopologyConfig的durable direct banking.commands、quorum queue transfer.funds.reserve.v1及funds.reserve.v1绑定一致。markPublished在当前保存源码仍缺失，DepositServiceApplication也无EnableScheduling，deposit无publisher。本次指导用户补存markPublished，再将既有transfer OutboxPublisher复制到deposit.outbox：改package、导入SagaRabbitTopologyConfig、exchange改为COMMAND_EXCHANGE；保留原消息id/payload、PERSISTENT、每次发送独立CorrelationData、5秒等待ack及returned检查、错误保持未发布及中断恢复。保留@Profile("local")和@Scheduled，不在本步启用调度；先编译，结果待反馈。下一小步启用调度并仅在应用运行配置激活local，测试默认不激活publisher，再验证队列收到命令/published_at非空/Saga仍RESERVING_FUNDS。发布是至少一次，标记失败可能重复发送原命令；后续消费去重仍必须。助手未编辑业务代码、启动服务或发布消息。
+
+2026-12-16 用户反馈RabbitMQ连接检查good, works as expected，记录用户报告rabbit health正常，未提供原始响应；只读确认deposit rabbit依赖/YAML已存在且与transfer本地设置一致。保存源码markPublished仍缺失，继续记录待补，不误报已实现。当前小步指导用户新增deposit.messaging.SagaRabbitTopologyConfig：durable direct exchange banking.commands、durable quorum queue transfer.funds.reserve.v1，按routing key funds.reserve.v1绑定；仅reserve路由，不提前声明capture/release/results。由deposit先声明接收队列以允许transfer消费者未启动时暂存，命名标明未来transfer消费。用户重启deposit，在localhost:15672的banking-lab vhost核对exchange、queue、binding；预期队列为空/无消费者，尚无publisher，不发送命令或改变Saga状态。结果待反馈。下一步补齐markPublished并接带确认/returns检查的publisher；不得提前标记发布。助手只维护文档，未修改业务代码/启动服务/操作broker。
+
+2026-12-16 用户对markPublished/编译步骤反馈done，记录用户报告完成；但只读保存源码仍仅有insertReserveFunds/findPendingOutboxEvents，无markPublished，不记该方法已落地/验证。已提醒用户保存上一方法，publisher接入前须再核对。当前小步：deposit pom加现有transfer同款spring-boot-starter-rabbitmq，在现有spring节点下加rabbitmq：localhost:5672，用户名/密码复用现有RABBITMQ_USER:banking_app和RABBITMQ_PASSWORD:rabbit，vhost=banking-lab，connection-timeout=3s，correlated confirms、publisher returns及template mandatory。用户重载Maven、重启deposit-service，GET /actuator/health核对components.rabbit.status=UP以验证实际连接；当前仅配置指导，结果待反馈。尚无Saga拓扑、publisher或资金消费者，不将启动/健康等同于消息发送成功。下一小步建立持久化Saga命令exchange/queue/binding，之后带确认发布，接入前补齐markPublished。助手未改业务代码/配置、运行服务或调用接口。
+
+2026-12-16 用户要求Move on please；只读确认PendingOutboxEvent及findPendingOutboxEvents已存在且与指导一致，未提供独立编译/运行结果。本次唯一业务指导为在现有OutboxRepository新增markPublished(UUID commandId)：按id且published_at IS NULL更新CURRENT_TIMESTAMP；重复标记不重写时间。用户编译检查，落地/编译待反馈。当前不调用、不手工修改实际待发命令，不改变Saga状态。未来publisher仅在broker确认且无unroutable return后调用，超时/错误保持待发；broker发布确认不等于预留完成。下一小步准备RabbitMQ依赖/连接，再逐步建立持久化队列绑定与带确认的publisher。助手只维护文档，无业务修改或编译/测试执行。
+
+2026-12-16 用户反馈rollback测试passed，记录用户报告通过、无原始测试输出，助手未执行。只读确认DepositSagaIntegrationTest存在、无测试@Transactional、真实Outbox插入后抛异常并断言Saga/命令计数为0，符合上一小步设计。当前只指导用户在deposit.outbox新增PendingOutboxEvent(UUID id,String eventType,String payload)及OutboxRepository.findPendingOutboxEvents()：查询published_at IS NULL，按created_at/id排序，LIMIT 20，将JSONB转文本读取并保留原id/payload；不生成新commandId，不改发布时间或Saga状态。用户编译检查，源码落地/编译结果待反馈。下一步再补发布后的标记及RabbitMQ发布准备，实际标记仅能在broker确认且没有不可路由返回后进行；发布成功不等于业务确认。资金专项验证仍按用户要求暂缓，未独立确认端到端。助手只维护文档，未修改业务代码或运行检查。
+
+2026-12-16 用户对新请求/重复HTTP请求检查反馈as expected，记录用户报告202、RESERVING_FUNDS、一条Saga/命令及重复复用符合预期，未提供原始响应/SQL，助手未独立执行。下一小步指导在deposit pom加现有transfer同款spring-boot-starter-test，新增DepositSagaIntegrationTest（MOCK web环境，无测试@Transactional）。复用transfer的MockitoSpyBean故障注入：先真实insertReserveFunds，再抛运行时异常；调用真实Service/数据库，断言测试专属initiator的Saga和Outbox均为0，finally仅清理该随机测试身份的数据。该测试用于发现服务事务遗漏/分离导致的部分提交，不增加业务校验。用户运行命名测试，预期现有实现通过，结果待反馈；真实SQL错误前/写入后两种故障覆盖范围不同，本次模拟本地写入后提交前失败。确认后再继续Outbox发布准备；资金专项验证仍暂缓。助手未改业务代码、运行测试或修改数据库。
+
+2026-12-16 用户对startDeposit接入及编译步骤反馈done，按上下文记录用户报告完成/编译；只读确认OutboxRepository已构造器注入，首次insert成功后调用insertReserveFunds再返回，READ_COMMITTED事务及原重复请求分支仍在。当前指导用户重启deposit-service，用Alice有效token、新Idempotency-Key=deposit-outbox-001（若已用换新值）、既有账户00000000-0000-0000-0000-000000000001及20.00 CNY请求POST /api/deposits，预期202/RESERVING_FUNDS。在deposit_db以响应Saga ID LEFT JOIN查询outbox，预期一行、funds.reserve.v1、payload.commandId与Outbox.id相同且published_at为空；用完全相同身份/键/请求体再发并重查，预期同Saga ID、同command ID、仍一行。运行结果待反馈，未视为通过；命令尚未发布、资金尚未触发。既有旧Saga不补发，使用新键。成功/重复落库确认后下一小步验证Outbox失败时Saga回滚，之后再接发布；暂缓资金专项验证仍不恢复。助手未运行HTTP/SQL/测试或修改业务代码。
+
+2026-12-16 用户对OutboxRepository新增及编译步骤反馈done，按上下文记录用户报告完成/编译，未提供原始输出；只读确认仓库及insertReserveFunds与指导一致，startDeposit尚未接入。下一小步用户给DepositSagaService构造器注入deposit.outbox.OutboxRepository，并仅在insertIfAbsent(saga)成功分支调用insertReserveFunds(saga)后返回；保留现有READ_COMMITTED @Transactional及重复请求分支，不捕获/吞掉Outbox错误。两次写入复用同一数据源事务，Outbox插入失败应回滚新Saga；该行为尚未实测。当前只要求编译，下一步用新请求键验证一条Saga/一条命令、重复请求复用，后续验证失败回滚。既有旧Saga不会被本次改动自动补命令。助手未修改业务代码、执行测试/编译/查库。
+
+2026-12-16 用户对V2迁移确认步骤回复ready now，记录为用户报告就绪，非独立验证。本次指导仅新增deposit.outbox.OutboxRepository及insertReserveFunds(DepositSaga)：复用JdbcTemplate/jsonb_build_object模式，保存funds.reserve.v1，UUID同时作为Outbox.id与payload.commandId，含eventType、sagaId、accountId（取sourceAccountId）、initiatorSub、数值amount、currency。一个新逻辑命令只生成一次ID；重发读取原行，不能再次调用插入方法生成新ID。暂不接Service、不发MQ；用户编译模块检查，尚未反馈编译或持久化结果。下一步将首次Saga插入和命令写入接在startDeposit同一现有事务，重复HTTP请求仍返回原Saga；之后验证落库、重复请求及事务回滚，不以编译代替原子性验证。助手未修改业务代码、执行编译/测试或查库。
+
+2026-12-16 用户要求继续，完成最后一项源码映射：deposit现有V1 Saga/V2 Outbox结构、请求创建与查询可复用；尚无deposit_contract存储/创建取消激活、Saga条件UPDATE、资金结果消费/关联去重、消息发布及重启恢复。状态名称存在于CHECK约束不等于流程已实现。后续成功路径须本地PENDING合同与capture命令同事务、ACTIVE与COMPLETED同事务；补偿本地取消与release命令同事务、确认release后才FAILED；实现时不强制每个本地中间状态独立提交。规则/已有代码映射完成但端到端仍未实现、未验证。恢复实现前当前唯一手动动作：在deposit_db查询flyway_schema_history的version='2'，预期success=true；若记录不存在则用户启动/重启deposit-service使Flyway执行并重查，失败则提供错误而非重写迁移。结果待反馈；助手仅维护文档，未改业务代码/执行迁移或测试。确认后下一小步新增deposit OutboxRepository保存funds.reserve.v1命令，再与startDeposit首次插入事务接入；后续按既定规则逐步补消息、合同、补偿及恢复。
+
+2026-12-16 用户要求继续，本次对应captureFunds/releaseFunds。只读确认两方法均有READ_COMMITTED事务及账户行锁；capture读取已存金额，已CAPTURED直接返回，否则通过仅允许RESERVED的SQL更新状态并在同事务扣减账面余额；release对已RELEASED直接返回，仅允许RESERVED→RELEASED且不改余额。对应成功路径确认capture后前向激活、补偿路径确认release且本地合同取消/不存在后FAILED；资金状态不是Saga终态，超时不自动release。保留现有方法及SQL，不增加验证。缺口仍为稳定command ID的结果记录/重放、资金修改与结果Outbox同事务及deposit端匹配回执/条件推进；成功capture后消息丢失须重试并重放，不能再次扣款或改发release。未执行测试或修改业务代码，不将源码审查记为验证通过。下一小步对应deposit端本地合同创建/取消/激活、状态推进与恢复的剩余缺口，完成映射后恢复协调逻辑实现。
+
+2026-12-16 用户要求继续，本次只对应transfer-service.reserveFunds。只读确认READ_COMMITTED事务、账户行锁、本人约束、已有Saga预留的参数匹配重放、可用余额扣除活动预留及RESERVED插入；预留不修改账面余额。保留资金逻辑，不增加校验。现有replay返回当前预留记录，不等于按command ID持久化原始命令结果；明确拒绝目前抛异常，未保存可重放拒绝。消息接收、命令结果记录及Saga资金结果Outbox尚未接入；未来成功路径须资金操作与结果保存同本地事务，重复命令重放原结果，明确拒绝持久化而临时错误重试，不把所有异常转为业务拒绝。当前releaseFunds失败分支已是ResponseStatusException/409（源码检查更新，旧笔记的IllegalStateException描述已过时），未重新执行或确认专项测试，仍按用户要求暂缓。下一小步对应captureFunds/releaseFunds及条件状态变更，之后再对应本地合同、协调和恢复缺口。助手未修改业务代码或执行测试/服务。
+
+2026-12-16 用户要求继续，开始逐项对应已有代码，本次仅初始请求/RESERVING_FUNDS。只读确认Controller从JWT取身份；startDeposit在本地事务中插入初始Saga；Repository以(initiator_sub,idempotency_key)冲突去重，重复请求比较账户及金额并返回原Saga；GET按本人过滤。保留这些实现。缺口：首次插入成功尚未同事务保存ReserveFunds命令，尚无命令发布、结果消费或恢复逻辑；状态不会因仅有请求记录而推进。V2__create_outbox_event.sql已存在，含本地Saga外键、UUID主键、JSONB及(saga_id,event_type)唯一约束，但迁移是否已应用未报告。HTTP请求键防止重复创建Saga；未来稳定command ID防止消息重试重复处理，两者不可混淆。未改业务代码、运行测试或启动服务。下一小步对应transfer-service的reserveFunds，区分资金操作幂等与持久化结果重放，再继续后续代码映射。
+
+2026-12-16 用户要求继续，进入终态规则：COMPLETED须对应资金已确认CAPTURED且同Saga合同已ACTIVE；FAILED仅允许明确预留拒绝且无预留/扣款，或已确认RELEASED且本地合同取消/不存在、没有capture。等待回执、补偿未完成、超时或重试耗尽均不能伪造终态；capture后激活待恢复不FAILED。结果须匹配Saga、原命令及当前允许阶段，状态推进需原子条件约束；已处理重复或已被后续事实覆盖的旧结果不重做动作。终态不被普通重放自动重开；若FAILED后出现真实CAPTURED等矛盾事实，记录冲突并核对/处置，不静默丢弃或自动改终态。规则指导现已覆盖四项，但未对应或验证代码；下一小步从初始请求/RESERVING_FUNDS开始对应已有实现，不推倒重写。
+
+2026-12-16 用户要求继续，进入超时/重启恢复规则。本练习优先采用重发原命令、接收方重放已持久化结果，不先增加状态查询API。超时表示结果未知，保持当前状态，不自动补偿/FAILED；跨服务重试复用原Saga ID、command ID及业务参数，接收方已处理时返回已记录成功或拒绝结果，不重复资金操作，不能仅丢弃重复命令而不恢复结果传递。重启后依据持久化Saga状态、命令及结果恢复：RESERVING重试reserve，CAPTURING重试capture，RELEASING重试release并完成本地取消；CREATING/ACTIVATING重试对应本地幂等动作。Outbox发布成功不是业务成功；扣款已成功而结果丢失时再次capture只重放结果，不再次扣款或发release。重试长期失败保持待处理且可见，不伪造终态。下一步终态规则，之后才对应已有代码；当前未实现恢复机制。
+
+2026-12-16 用户反馈正常状态转换已理解并要求继续。本次只补偿规则：预留命令明确拒绝且确认无预留可FAILED；已预留且确认未capture的后续业务拒绝，取消本地PENDING合同（如有）、记录原因并进入RELEASING_FUNDS，同本地事务保存释放命令。发送释放命令不代表补偿完成，须本地取消完成/无合同且收到对应释放成功确认才FAILED。释放暂不可用或结果未知保持RELEASING_FUNDS，不因重试次数耗尽标记FAILED。已capture后激活失败留待前向恢复，不通过release退款；超时本身不触发补偿。下一步专门梳理超时/重启恢复；尚未进入代码对应或修改业务实现。
+
+2026-12-16 用户明确调整顺序为先补规则、再对应已有代码、最后实现协调，保持手动及每次一个小步骤。已更新上述优先顺序。本次只梳理正常路径：RESERVING_FUNDS等待预留成功；CREATING_DEPOSIT等待本地待生效合同创建；CAPTURING_FUNDS等待扣款成功；ACTIVATING_DEPOSIT等待合同激活；COMPLETED表示已确认扣款且合同已激活。跨服务成功结果确认后才推进对应状态，命令发出不等于操作成功。补偿、超时恢复、完整终态规则及代码对应尚待后续逐步完成；不继续Outbox实现。
+
+2026-12-16 用户表示已理解Saga工作流并要求继续。恢复deposit Outbox迁移步骤：指导用户新增V2__create_outbox_event.sql，复用transfer已有结构，以saga_id引用本地deposit_saga，增加(saga_id,event_type)唯一约束，保留JSONB payload、发布时间及未发布索引。用户重启deposit-service后在deposit_db核对flyway_schema_history中version=2且success=true；结果尚未报告，助手未创建业务文件或执行迁移。之后添加reserve命令Outbox写入及与首次Saga创建的原子事务；当前旧Saga不会因此自动补发命令。
+
+2026-12-16 用户在V2迁移指导发出前要求先解释两个服务的真实工作流及Saga如何采用，暂不继续代码步骤。需讲清deposit-service为编排者/存款合同及Saga状态所有者，transfer-service为账户/预留/扣款所有者；跨服务使用RabbitMQ命令/结果，各自业务状态、消费去重及Outbox写入在本地事务内。成功路径为reserve→本地pending contract→capture→本地activate；capture前明确拒绝补偿release，未知结果重试/查询，capture后向前恢复。当前仅HTTP请求/状态及资金方法已实现，消息链未接入、V2尚未由用户报告创建，不能描述为端到端完成。说明后回到deposit Outbox迁移步骤。
+
+2026-12-16 用户反馈SQL日志/GET步骤结果符合预期，未提供具体日志、状态码或响应；按上下文记录用户报告正常，助手未执行。只读确认GET映射、Service按initiatorSub过滤及Repository查询已实现。继续消息与协调阶段，剩余资金验证按用户要求暂缓，API边界/越权/幂等专项结果仍未独立确认。下一步用户新增deposit-service Flyway V2__create_outbox_event.sql：本地Saga外键、UUID消息主键、event_type、JSONB payload、创建/发布时间及未发布索引；结构复用现有transfer Outbox模式，命令也使用该存储。重启后核对V2迁移成功；随后新增Outbox Repository，并在startDeposit首次插入成功时同事务保存funds.reserve.v1命令，发布及消费随后接入。当前尚未创建V2或发送命令。
+
+2026-12-16 用户提供首次存款响应体：Saga ID=2e517a31-0ded-484f-9580-8660ed6c7dfa，Alice sub=07dfa160-f341-4d62-8375-a2cda263c8d7，来源账户00000000-0000-0000-0000-000000000001、金额20.00 CNY、期限12月、状态RESERVING_FUNDS、failureReason=null、请求键deposit-demo-001。证据为用户粘贴响应体，未提供HTTP状态码，助手未调用接口或独立查库；不得继续沿用上一轮示例1000及111账户。下一步用户添加DepositSagaService.getDeposit，复用findById并按initiatorSub过滤，无记录或非本人均404；Controller新增GET /api/deposits/{id}，从JWT读取sub。编译重启后GET上述实际Saga ID，预期200及相同记录。消息尚未接入，状态暂不推进。
+
+2026-12-16 用户提供解码后的Alice JWT payload：aud包含deposit-service/notification-service/transfer-service/account，iss为本机banking-lab，azp=banking-lab-cli、preferred_username=alice。已核对声明与配置一致，未验签、未证明接口认证成功。iat至exp为5分钟，exp为2026-12-16 16:03:59 +08:00；过期需新token。下一步用户启动/重启本地DepositServiceApplication，在Postman以原始encoded access token调用POST http://localhost:8084/api/deposits，Idempotency-Key=deposit-demo-001，JSON使用既有Alice账户ID及amount=1000.00。预期202、生成Saga ID及RESERVING_FUNDS，当前仅持久化请求、消息未接入。实际HTTP及落库结果待反馈，助手未执行。
+
+2026-12-16 用户对补齐控制器注解及编译步骤反馈done，按上下文记录用户报告编译完成；只读确认@RestController、@RequestMapping及@PostMapping均已存在，助手未执行编译或HTTP请求。下一步用户在本机Compose Keycloak（localhost:18080）的banking-lab realm，为现有banking-lab-cli dedicated scope添加Audience mapper：custom audience deposit-service，client audience空、access token开、ID token关，保留现有其他服务audience。通过原Postman Authorization Code+PKCE获取新Alice access token，在本地检查aud包含deposit-service；不要求粘贴完整token。随后启动/重启deposit-service并进行首个POST，当前token及接口运行结果未验证。
+
+2026-12-16 用户对POST控制器及编译步骤反馈done，按上下文记录用户报告编译完成；只读确认validation依赖、DepositController方法主体存在，但类遗漏@RestController、@RequestMapping("/api/deposits")，方法遗漏@PostMapping，当前源码不会注册该HTTP入口，不能记为接口完成。下一步用户补齐三个注解及import后编译；Keycloak audience配置及真实POST联调随后继续。助手未修改业务代码、未编译或调用接口，运行持久化仍未验证。
+
+2026-12-16 用户对JWT配置及编译步骤反馈done，按上下文记录用户报告编译完成；只读确认resource-server依赖、issuer及deposit-service audience存在，SecurityConfig实际位于deposit.saga.security包，仍在应用扫描范围，配置与transfer一致。助手未运行。下一步用户添加已有项目同款validation starter，在saga包创建DepositRequest（sourceAccountId、amount，必填及NUMERIC(18,2)正数约束），新增DepositController POST /api/deposits：已认证JWT提供initiatorSub，必填Idempotency-Key头限制1–64字符，调用startDeposit并返回202与Saga。校验集中在HTTP入口，服务不重复校验；用户编译后再配置Keycloak audience并进行真实请求，当前未验证HTTP及运行持久化。
+
+2026-12-16 用户对DepositSagaService及模块编译步骤反馈done，按上下文记录用户报告编译完成；只读确认startDeposit及findByRequestKey已实现，助手未编译，运行持久化尚未验证。下一步为HTTP入口准备JWT认证：复用transfer-service已有spring-boot-starter-security-oauth2-resource-server依赖及SecurityConfig（仅改包名），deposit配置相同本机Keycloak issuer及deposit-service audience。用户先编译；随后新增控制器，从已验证JWT读取发起人，再配置/核对Keycloak token audience并验证请求。不接受请求体中的用户身份；当前未新增业务代码、未运行服务。
+
+2026-12-15 用户要求next；只读确认DepositSagaRepository已具备insertIfAbsent及findById，源码与上一步指导一致，编译结果未明确报告、助手未执行。下一步用户添加findByRequestKey(initiatorSub,idempotencyKey)，新增DepositSagaService.startDeposit事务：构建CNY/12个月/RESERVING_FUNDS记录，插入成功返回；同请求键冲突则读取原Saga，同账户且金额数值相同返回原记录，否则409。依靠数据库唯一约束处理竞争，不增加重复空值/金额校验；本步仅持久化请求，预留命令及Outbox仍待后续。用户运行模块compile，剩余资金操作验证继续按要求暂缓。
+
+2026-12-15 用户对DepositSaga记录与编译步骤反馈done，按上下文记录用户报告编译完成；只读确认9字段record与既有V1表匹配，助手未编译。下一步用户在同包创建DepositSagaRepository，使用已有JdbcTemplate模式，提供insertIfAbsent（按initiator_sub/idempotency_key冲突DO NOTHING并返回是否插入）及findById(UUID)；字段映射完整，时间戳使用表默认值。用户运行deposit-service模块compile；数据库读写尚未验证，随后补请求键查询及创建Saga流程。剩余资金操作检查按用户要求继续暂缓。
+
+2026-12-15 用户明确要求跳过其余validation并继续，按用户授权调整Saga子步骤：暂缓剩余资金操作检查/测试及20测报告与源码不一致的核实，保留待验证状态，不记为资金操作阶段全部完成。进入deposit-service请求与持久化进度阶段。只读确认模块目前只有应用入口、配置及deposit_saga V1表；下一步用户创建saga/DepositSaga.java记录（id、initiatorSub、idempotencyKey、sourceAccountId、amount、currency、termMonths、status、failureReason），运行模块compile。随后添加持久化及创建请求流程，初始状态RESERVING_FUNDS；本步不新增校验，不代写业务代码或执行。
+
+2026-12-15 用户报告rejectsReleaseAfterCapture passed，但只读确认当前保存的测试要求ResponseStatusException/409，releaseFunds条件更新失败仍抛IllegalStateException；报告与源代码不一致，不能记录20测已验证通过。下一步先将releaseFunds已有!released分支异常改为ResponseStatusException/409（不新增校验），保存后重跑指定rejectsReleaseAfterCapture及整类预计20测。助手未修改业务代码、未执行测试；反向capture-after-release仍待下一步。
+
+2026-12-15 用户明确反馈重复capture步骤passed，按上下文记录整类19测由用户报告通过；只读确认重复扣款测试存在，助手未运行。下一步先新增rejectsReleaseAfterCapture：预留1000并capture后，release应返回409、余额仍500、落库仍CAPTURED。当前releaseReserved已限制RESERVED，但服务失败分支仍抛IllegalStateException，预期新测试在异常类型处失败；先由用户运行确认，再将该已有分支改为409，不添加额外校验。反向capture-after-release、独立事务回滚及并发验证随后继续。
+
+2026-12-15 用户对capture精简及整类测试步骤反馈done，按上下文记录为用户报告18测通过，未提供原始输出、助手未执行。只读确认captureFunds已调用私有checkReservationOwner且保留事务、重放与条件更新；releaseFunds仍使用原合并检查。下一步用户新增repeatingCaptureDoesNotDebitTwice：1500预留1000，同Saga连续capture两次，返回相同CAPTURED、余额始终500、落库CAPTURED；运行整类预计19测，结果待反馈。状态互斥、独立事务回滚及并发验证仍待完成。
+
+2026-12-15 用户再次要求精简captureFunds校验以突出业务流程。只读确认captureReserved及captureFunds已实现，未运行测试、用户尚未报告18测通过。当前不存在重复金额/余额/币种校验；建议仅将与releaseFunds重复的账户归属、预留账户及发起人匹配提取为一个私有方法，使capture主流程清楚，同时保留CAPTURED重放和条件更新失败409。由用户手动重构，再运行现有整类测试；不新增业务抽象、不修改业务代码。
+
+2026-12-15 用户明确报告capture占位测试failed（未提供失败详情），结合只读确认返回null的占位与测试存在，按预期失败继续指导，助手未运行。下一步用户新增captureReserved(UUID)条件更新RESERVED→CAPTURED，并实现captureFunds事务：锁账户、读取预留、合并归属/账户匹配、已CAPTURED重放；条件转换失败409，随后按已存金额扣减balance，二者同事务提交；不重复金额/可用余额校验。运行整类18个测试，结果待反馈。重复扣款、互斥状态、回滚及并发验证仍待完成；当前release更新失败仍为IllegalStateException，后续互斥状态测试需覆盖。
+
+2026-12-15 用户对重复释放及迟到预留验证反馈done，按上下文记录整类17个测试由用户报告通过，助手未执行。下一步进入captureFunds：用户添加captureFunds(UUID sagaId, UUID accountId, String initiatorSub)占位返回null及capturesReservedFunds测试，余额1500预留1000后capture应余额500、返回及落库CAPTURED、活动预留合计0。先运行新单测观察预期assertNotNull失败，再实现同事务扣款及状态转换；当前尚未实现capture。
+
+2026-12-15 用户对15测步骤反馈done，按上下文记录整类15个测试由用户报告通过；助手只读确认归属/账户匹配合并条件已加入，但更新失败分支仍为IllegalStateException，待改为409。下一步新增重复释放及释放后迟到reserve两个测试，确认均保持RELEASED、余额不变且预留不会重开；预期整类17个测试通过。之后进入captureFunds；并发与服务事务边界独立验证仍待完成。
+
+2026-12-15 用户反馈done并要求继续。只读确认releaseFunds已恢复@Transactional，但账户归属/预留账户匹配仍未加入，失败更新仍抛IllegalStateException；不能记录为所有修复完成或14测通过。下一步用户新增同一用户的两个账户场景：Saga预留A，以B请求释放应403且A预留保持RESERVED；先观察当前实现未抛异常，再在已读账户/预留后、已释放重放前加入一个合并归属/匹配条件，失败返回403；条件更新失败改409。运行整类预计15个测试；结果待反馈。重复释放与迟到预留验证随后继续。
+
+2026-12-15 用户提出校验过多影响理解，要求保持流程简单。已只读审查当前releaseFunds：已精简为空值/归属/状态检查较少的版本，但同时遗漏方法@Transactional和预留与锁定账户的匹配/归属约束；不能将此版本视为安全完成。建议将格式/必填校验集中到未来HTTP/MQ入口（当前入口尚未实现，不默认已校验），保留事务、账户归属/预留匹配、重复释放与SQL状态转换约束；可用条件UPDATE失败返回409替代重复的Java状态检查。当前确认通过仍为13个测试，14个测试结果未报告；不修改用户业务代码。
+
+2026-12-15 用户对releaseFunds占位测试反馈done，按上下文记录为已观察预期assertNotNull失败（未提供原始输出，助手未执行）；只读确认占位方法与测试存在。下一步用户添加FundsReservationRepository.releaseReserved(UUID)条件更新RESERVED→RELEASED及updated_at，并实现releaseFunds事务：先锁账户并校验归属，再读取并核对Saga的账户/发起人；已RELEASED直接返回，CAPTURED等非RESERVED状态409；成功释放不改变balance，也不要求账户仍ACTIVE。运行整类14个测试，结果待反馈；重复释放、释放后迟到预留及并发验证随后推进。
+
+2026-12-15 用户对请求冲突与归属测试反馈done，按上下文记录整类13个测试由用户报告通过，助手未执行。下一步进入releaseFunds补偿：用户新增releaseFunds(UUID sagaId, UUID accountId, String initiatorSub)返回null的占位方法及releasesFundsWithoutChangingBalance测试；先预留1000，再释放，检查RELEASED落库、余额仍1500，并用新Saga预留全部1500证明资金恢复可用。运行单测预期assertNotNull失败，之后实现事务及状态转换；释放/扣款实际功能尚未实现。
+
+2026-12-15 用户对新增可用余额不足及同Saga重复预留测试反馈done，按上下文记录整类11个测试由用户报告通过；助手只读确认测试内容，未执行。下一步补充同Saga改金额应409且原预留保持1000，以及非本人账户预留应403且无记录的两个场景，预期整类13个测试通过。之后进入releaseFunds补偿操作；金额边界与并发仍待验证。
+
+2026-12-15 用户报告reserveFunds实现后整类9个测试全部通过；助手只读核对了服务逻辑，未运行测试。下一步用户新增两个集成测试：先预留1000后以新Saga再预留600（余额1500）应422且无新记录、余额不变；同一Saga重复预留1000应返回同一记录且总预留仍1000。预期整类11个测试通过，结果待反馈。请求冲突、金额边界、权限及并发专项验证、释放与扣款尚未完成。
+
+2026-12-15 用户报告FundsReservationRepository编译完成。只读检查发现该类导入Repository但缺少@Repository注解，下一步先补齐以供Spring注入；再为AccountRepository添加lockAccount(UUID)，实现FundsReservationService.reserveFunds的READ_COMMITTED事务，锁账户后校验归属、重放参数、账户状态/币种/金额和可用余额，保存RESERVED且不更新balance；重复插入后读取并核对原请求。用户运行整类TransferServiceIntegrationTest（现有9个测试），结果待反馈。尚未独立验证新增逻辑、幂等与并发场景。
+
+2026-12-15 用户对reserveFunds占位实现的预期失败步骤反馈done，按上下文记录为用户报告已观察assertNotNull失败，未提供原始输出且助手未执行测试。只读确认FundsReservation记录及返回null的服务已存在。下一步先新增FundsReservationRepository，提供findBySagaId(UUID)及insertIfAbsent(FundsReservation)，以saga_id冲突DO NOTHING返回是否插入；用户先编译确认。reserveFunds仍保持占位，成功预留测试尚未通过；随后实现账户锁、校验及事务协调。
+
+2026-12-15 用户截图显示TransferServiceIntegrationTest整类8个测试全部通过，包含预留资金拒绝、正常转账、幂等、授权及回滚；证据为IDE测试结果截图，非助手执行。下一步用户在reservation包新增FundsReservation记录及FundsReservationService.reserveFunds接口的最小占位实现，并在现有测试类新增成功预留场景（余额1500，预留1000，余额保持1500且保存RESERVED记录）。先运行该测试，预期占位返回null导致断言失败，再逐步实现事务、锁定账户及余额校验；预留业务目前尚未实现。
+
+2026-12-15 用户明确反馈改为MOCK后的预留资金单测passed，按用户报告记录该场景通过（余额1500、预留1000、转账600返回422且余额不变）；助手未执行测试。下一步运行整个TransferServiceIntegrationTest，确认正常转账、幂等、授权及回滚等原有场景仍通过，再添加预留业务操作。整类测试、并发及释放/扣款仍待验证。
+
+2026-12-15 用户提供实际堆栈：TransferServiceIntegrationTest在ApplicationContext初始化时失败，SecurityConfig.securityFilterChain缺少HttpSecurity。只读确认测试使用WebEnvironment.NONE而安全配置无条件加载Servlet过滤器链，根因为测试环境与安全配置不匹配。此前done不足以证明已经观察到预留资金断言的预期失败，现将该断言验证状态纠正为未确认。下一步用户仅将测试改为WebEnvironment.MOCK，重跑预留资金单测；不修改生产安全配置。只读确认预留汇总实际写在TransferRepository且TransferService已调用，余额改造的运行结果仍待验证；助手未执行测试。
+
+2026-12-15 用户对预留资金拒绝转账测试反馈done，按上下文视为已观察预期失败（未提供原始输出，助手未运行测试）；只读确认测试存在，生产代码仍只检查总余额。下一步用户在AccountRepository添加sumReservedAmount(UUID)，仅汇总RESERVED行且无行返回0；TransferService在现有账户锁与事务内以balance减预留额校验转账金额。用户运行TransferServiceIntegrationTest验证新场景及原有行为，结果待反馈；并发和释放/扣款场景尚未验证。
+
+2026-12-15 用户对transfer-service V6迁移检查反馈done，按用户报告记录通过；只读确认funds_reservation脚本存在，未独立查询数据库。下一步先在现有TransferServiceIntegrationTest增加预留资金场景：余额1500、RESERVED1000、转账600应422且余额不变；运行单测，预期当前实现因未扣除预留而未抛异常。先核对该预期失败，再指导修改余额校验；助手不代写或运行测试。资金预留/释放/扣款方法仍未实现。
+
+2026-12-15 用户对deposit_saga的Flyway V1迁移检查反馈done，按用户报告记录通过；只读确认本地V1脚本内容存在，助手未独立检查数据库或迁移历史。下一步用户在transfer-service新增V6__create_funds_reservation.sql，使用saga_id唯一标识预留，记录账户、发起人、金额、币种及RESERVED/CAPTURED/RELEASED状态；通过现有本地运行配置启动更新后的transfer-service并验证V6迁移。当前尚无资金预留业务操作，普通转账尊重预留的改造也未开始。
+
+2026-12-15 用户对deposit-service启动及数据库健康检查反馈done，按用户报告记录通过，助手未独立请求接口。只读确认JDBC/驱动及数据源配置已存在；下一步用户添加Flyway依赖，编写独立数据库的V1__create_deposit_saga.sql，保存CNY/12个月存款请求及Saga状态，通过重启日志、表结构和flyway_schema_history验证。尚未执行迁移；账户预留表及业务逻辑仍未开始。
+
+2026-12-15 用户对Saga独立数据库及登录检查反馈done，按用户报告记录deposit_app/deposit_db创建和连接通过，助手未独立查询。只读确认deposit-service已注册到根Maven模块，当前仅webmvc/actuator依赖。下一步用户添加JDBC/PostgreSQL驱动、配置本机8084及localhost:15432/deposit_db，通过DEPOSIT_DB_PASSWORD传入密码，手动启动并检查Actuator数据库组件UP；应用连接及启动尚未验证，Flyway迁移随后单独推进。
+
+2026-12-15 用户对Saga第一步反馈done，按上下文记录deposit-service骨架及编译由用户报告完成；助手未独立执行编译，运行行为未验证。下一步用户在现有Compose PostgreSQL创建独立deposit_app角色和deposit_db数据库，并通过TCP以该角色验证连接；尚未配置应用数据源、依赖或迁移。PostgreSQL TLS继续暂缓。
+
+2026-12-15 用户明确要求先开展固定期限存款Saga手动练习，已确认新增deposit-service、独立数据库、由deposit-service协调及RabbitMQ/Outbox方案；PostgreSQL TLS暂缓且不标记完成。练习范围与检查点见[saga-exercise.md](saga-exercise.md)。下一步用户手动创建deposit-service最小Maven模块并编译；助手仅维护文档和提供指导，尚未创建业务代码、运行编译或启动服务。后续逐步验证资金预留/释放/扣款、补偿、消息去重及重启恢复。
+
+2026-12-14 已按用户要求在Kong HTTPS文档末尾追加TLS 1.3完整单向握手详解，按步骤标明本地文件、网络消息、运行时数据、验证主体及失败边界；区分CA签名、SAN、CertificateVerify、Finished和记录AEAD验证，说明本次实际TLS版本未从日志确认。PostgreSQL仍未推进。
+
+2026-12-14 用户进一步要求复习文档解释每步的必要性和原理，而非只列操作。已为Kong HTTPS文档全部11步补充原因、机制及省略后果，重点拆分Windows hosts解析与Postman CA信任，说明可信CA公钥验证证书签名、服务器公钥验证握手证明，以及系统/应用信任库不等于必须手动安装Windows根证书。仍暂停PostgreSQL练习。
+
+2026-12-14 用户要求先完善Kong HTTPS复习文档，暂不继续PostgreSQL TLS。已扩展docs/practise recap/enable-https-on-kong.md，保留原流程图并补充①—⑪的输入、输出、文件用途、验证主体及验证边界，新增TLS握手时序图和结果状态表；Postman不信任CA负向测试仍未确认。下一步由用户复习确认后再恢复PostgreSQL TLS。
+
+2026-12-14 用户在指导启动Compose transfer-service及依赖后提供Alice账户JSON，按上下文确认经本地Kong HTTPS携带JWT的账户查询成功（未提供原始状态码）。此前503疑似后端未运行，未通过日志独立确认根因。Kong TLS主练习完成；Postman不信任CA负向结果仍待确认。下一步本地PostgreSQL TLS，先沿用lab-ca签发独立postgres服务器证书，SAN包括localhost与postgres，分别覆盖宿主机Spring Boot及Compose/Kubernetes短服务名；之后配置数据库SSL并以JDBC verify-full验证。尚未更改数据库配置。
+
+2026-12-14 用户要求继续，未明确反馈Postman关闭CA信任的负向结果，保留待验证。下一步复用本人账户查询请求，仅将入口改为https://banking-lab.local:18443，使用本地Compose Keycloak签发且包含transfer-service audience的有效用户JWT，验证200及本人账户数据。无需重新配置OAuth回调或切换到Kubernetes令牌；业务HTTPS结果尚未反馈。
+
+2026-12-14 用户实际DNS输出确认banking-lab.local解析127.0.0.1；之后按用户报告，Postman开启SSL验证、信任lab-ca.crt、无Token请求HTTPS /api/accounts获得预期401。本地Kong HTTPS正向连接与curl错误主机名拒绝已通过；Postman移除CA后的不信任验证、携带有效Token的业务HTTPS请求尚未验证。下一步临时关闭Postman自定义CA信任（SSL验证保持开启），确认请求因证书链不受信任失败，再恢复CA确认401。
+
+2026-12-14 用户实际curl输出确认https://localhost:18443被证书主机名不匹配拒绝，负向验证通过。下一步用户手动在Windows hosts映射banking-lab.local至127.0.0.1，在Postman CA Certificates信任lab-ca.crt并保持SSL验证开启，访问本地Kong已存在的/api/accounts路径（不带令牌预期401）。尚未验证Postman。
+
+2026-12-14 用户实际curl输出确认Compose Kong HTTPS18443成功：--cacert信任本地CA，Schannel明确验证banking-lab.local主机名并收到Kong HTTP404 no Route matched。此前revocation unknown通过仅本次请求--ssl-revoke-best-effort允许缺失吊销信息解决，未使用--insecure；404属于路由层，非TLS失败。下一步手动以localhost访问验证主机名不匹配被拒绝；Postman信任及业务HTTPS请求尚未验证。
+
+2026-12-14 用户实际Compose ps确认Kong 3.9.1 healthy，HTTP18000及HTTPS18443映射已发布；仅此不能证明TLS握手及证书验证成功。下一步用户以Windows curl.exe --cacert指定本地CA、--resolve映射banking-lab.local:18443到127.0.0.1并直接访问HTTPS，检查TLS验证及HTTP响应。尚未设置Postman信任或Windows hosts。
+
+2026-12-14 用户提供Windows证书目录清单，确认kong.crt、kong.key、lab-ca.crt已复制。下一步手动在Compose .env添加BANKING_TLS_DIR，在kong配置证书只读目录挂载、SSL_CERT/SSL_CERT_KEY、8443 ssl监听及主机18443端口，验证配置后仅重建kong。尚未启动HTTPS或验证客户端信任。
+
+2026-12-14 用户实际输出确认kong.crt通过CA链、serverAuth用途及banking-lab.local主机名验证，SAN包含DNS:banking-lab.local。下一步用户将kong.crt、kong.key和公开lab-ca.crt复制至Windows用户目录的.banking-lab/tls，CA私钥留在WSL；之后配置Compose证书挂载及HTTPS监听。尚未启用HTTPS。
+
+2026-12-14 用户提供lab-ca.crt实际摘要：subject/issuer均为Banking Lab Local CA，有效期2026-12-14至2027-12-14，确认CA证书已生成；私钥保护及CA扩展尚未独立检查。下一步用户在WSL创建Kong服务器私钥、CSR和扩展文件，签发SAN=DNS:banking-lab.local、用途serverAuth的90天证书，再验证信任链及主机名。尚未配置Docker Kong或客户端信任。
+
+2026-12-14 用户实际输出确认Ubuntu WSL OpenSSL 3.5.5可用。下一步手动在WSL用户目录~/banking-lab-tls生成带口令保护的本地根CA私钥和自签名CA证书（CA:true、keyCertSign/cRLSign），核对证书摘要。尚未生成或信任证书，也未配置Kong HTTPS。
+
+2026-12-14 用户要求仅选典型TLS场景，并确认继续：先本地Docker Kong HTTPS，再Spring Boot连接PostgreSQL并验证服务器证书及主机名，最后迁移Kubernetes/Helm。暂不扩展其他组件或mTLS/Service Mesh。只读确认Compose Kong 3.9.1目前仅HTTP，主机18000映射8000；尚未生成证书或修改运行配置。下一步用户检查WSL OpenSSL工具。通知查询归属/边界验证及其他补漏仍保留待确认，不因TLS专题开始而标记完成。
 
 2026-12-13 用户在显式Host检查后反馈works，按用户报告Kong通知路由匹配已恢复，推测此前Host不匹配但未提供具体输出不作根因定论。下一步在Postman固定Host banking-lab.local，验证无Token401、Alice/Bob正确audience令牌200且仅本人记录，认证后size0返回400；对照集群MySQL已知收件人记录，不能凭双空列表证明隔离。通知查询完整收尾仍待本轮明确反馈。
 
@@ -485,3 +638,6 @@ Outbox 发布采用至少一次投递：发布成功但数据库标记失败时�
 - Kong 作为外部入口；内部风控调用和 MQ 通信不绕回外部 Kong。
 - 当前开发方式为 Windows 上运行 Java/Maven，Docker Desktop 运行基础设施；后续再容器化应用并迁移到本地 Kubernetes。
 - 这是学习项目，不将其描述为具备完整银行账务、清算或生产高可用能力的系统。
+
+
+

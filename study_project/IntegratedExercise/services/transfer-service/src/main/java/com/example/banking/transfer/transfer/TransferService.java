@@ -155,7 +155,14 @@ public class TransferService {
             throw new ResponseStatusException(422, "Currency mismatch", null);
         }
 
-        if (from.balance().compareTo(request.amount()) < 0) {
+        //get reserved amount
+        BigDecimal reservedAmount =
+                transferRepository.sumReservedAmount(from.id());
+        //get the available balance
+        BigDecimal availableBalance =
+                from.balance().subtract(reservedAmount);
+
+        if (availableBalance.compareTo(request.amount()) < 0) {
             throw new ResponseStatusException(422, "Insufficient balance", null);
         }
 
