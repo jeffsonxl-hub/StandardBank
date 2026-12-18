@@ -65,4 +65,27 @@ public class OutboxRepository {
         """;
         jdbcTemplate.update(sql,eventId);
     }
+
+
+    public List<PendingOutboxEvent> findPendingFundsResults() {
+        return jdbcTemplate.query("""
+            SELECT command_id, event_type, payload::text AS payload
+            FROM funds_command_result
+            WHERE published_at IS NULL
+            ORDER BY created_at, command_id
+            LIMIT 20
+            """, (rs, rowNum) -> new PendingOutboxEvent(
+                rs.getObject("command_id", UUID.class),
+                rs.getString("event_type"),
+                rs.getString("payload")
+        ));
+    }
+
+    public void markFundsResultPublished(UUID commandId) {
+        jdbcTemplate.update("""
+            UPDATE funds_command_result
+            SET published_at = CURRENT_TIMESTAMP
+            WHERE command_id = ? AND published_at IS NULL
+            """, commandId);
+    }
 }

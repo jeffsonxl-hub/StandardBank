@@ -34,9 +34,95 @@ This order overrides next-step instructions in older checkpoint notes. Keep exis
 3. Timeout and restart recovery, including unknown outcomes (guidance provided; implementation not verified).
 4. Terminal-state rules, duplicate results and obsolete results (guidance provided; implementation not verified).
 5. Map existing code to the completed rules and identify gaps without rewriting working components (source mapping complete; runtime behavior not verified).
-6. Implement the missing coordination logic, resuming Outbox/messaging work as appropriate (current action: user enables scheduling/local application profile and verifies queued pending commands).
+6. Implement the missing coordination logic by following one deposit through the services (published-command retry is implemented and the user reports the local reserve scenario passed).
 
 Read-only inspection on 2026-12-16 confirms the Outbox V2 migration file exists. The user replied "ready now" to the migration-confirmation step; record this as user-reported readiness without raw query results or independent database verification. Rule-first guidance and existing-code mapping are covered. No migration, service or test was executed by the assistant.
+
+### End-of-day checkpoint: 2026-12-16
+
+The user reported publication checks worked as expected and explicitly stopped for today, intending to resume tomorrow. Record log/Ready-message/published_at/Saga-state checks as user-reported only; no raw evidence or independent runtime verification was supplied. Saga remains RESERVING_FUNDS. Earlier successful request/replay checks and the rollback test are also user-reported. The complete Saga is not implemented or verified.
+
+Resume with transfer-service's ReserveFunds command-ID deduplication and durable outcome storage. First inspect existing transfer Outbox constraints and guide one minimal storage step; enable consumption/result delivery only after those safeguards are ready. Do not repeat publication setup or consume queued commands without deduplication. Later work still includes local contracts, guarded Saga transitions, compensation, timeout recovery and terminal verification. Keep manual operation and one small step per response. No service start/stop, implementation or scheduled reminder is performed as part of this pause; deferred funds validation and PostgreSQL TLS remain deferred.
+
+### Active implementation step: store funds command results
+
+On 2026-12-18, read-only inspection found transfer migrations through V6. The existing outbox_event requires a transfer_id linked to transfer_record. A funds command may succeed or be rejected without a transfer record, so the user will create funds_command_result in transfer_db with V7__create_funds_command_result.sql. The table uses command_id as the primary key and stores saga_id, event_type and JSONB payload. The created_at and nullable published_at columns let the same row serve as the result Outbox. A rejection can be stored even when there is no reservation row.
+
+On 2026-12-18 the user reported that the V7 check worked. Source inspection confirmed the SQL and found the file saved with lowercase v7. Verify the V7 script and success in transfer_db. If version 7 is absent, correct the file to uppercase V7 and restart. Current manual step adds FundsCommandResult and FundsCommandResultRepository in transfer.reservation, with a JdbcTemplate lookup by command_id and a plain insert of the JSONB result. The primary key guards the original result and an insert conflict should propagate through the future service transaction. Compile transfer-service. The receiving service will replay the stored outcome on duplicates and commit a successful funds change and its stored result together before the listener is wired.
+
+### Active implementation step: handle a successful reserve command
+
+On 2026-12-18 the user reported completing the handler. Source confirms the lookup and success result write. The saved handle method lacks its transaction annotation and passes commandId as the first reserveFunds argument. The current manual step adds READ_COMMITTED @Transactional to handle and passes sagaId to reserveFunds. Keep commandId for deduplication and result storage. Compile before continuing to durable rejections. No build or runtime checks were performed by the assistant.
+
+On 2026-12-18 the user replied done to the repository step. Source confirms uppercase V7 and saved findByCommandId and insert methods. Compilation remains user-reported. Add ReserveFundsCommandService.handle with a READ_COMMITTED transaction, reuse FundsReservationService, and return a matching stored outcome before calling the funds service. A new reserve must return RESERVED to save funds.reserved.v1. The reply JSON carries eventType, commandId and sagaId. The reservation and reply commit together. An insert conflict must propagate so that the losing transaction rolls back. Compile the module. The next small step records definitive rejections. Requeueing an existing reply and enabling messaging follow separately.
+
+### Active implementation step — store the insufficient-funds reply
+
+The user reported completing the rejection code. Source shows the exception is named ReserveFundsException and correctly used at both transaction boundaries. The stored event type is currently funds.reserved.rejected.v1. Use the agreed funds.reserve.rejected.v1 for the event type and its payload. The user adds one test to TransferServiceIntegrationTest with Propagation.NOT_SUPPORTED. Commit a rejection for a 20.00 request on a 10.00 account, read it from the database, raise the balance to 100.00, and replay the same command. Expect the stored rejection and zero holds. Clean up only the test rows. Results are pending and no checks were run by the assistant.
+
+On 2026-12-18 the user reported completing the transaction and Saga ID fixes. Source confirms both. Current manual step changes only the insufficient-available-balance branch to throw ReserveFundsRejectedException with status 422 before a reservation is written. Exclude that exception from the inner reserveFunds rollback rule and catch it in the transactional command handler. Save funds.reserve.rejected.v1 with failureReason through the existing result insert. The early command-ID lookup replays the stored decision. Unexpected errors still roll back. The user compiles. Next verify that a rejected command leaves no hold, stores a result, and returns the same rejection after funds become available. Messaging remains a later step.
+
+### Active implementation step — make a saved reply eligible for resend
+
+The user reported the rejection replay test passed. Source confirms the test resides in ReserveFundsServiceTest and the event type matches funds.reserve.rejected.v1. Add markPendingForReplay to FundsCommandResultRepository so an already published result becomes pending by clearing published_at. Call it after validating the Saga ID of a saved result. Extend the existing integration test by marking its row published before the repeat and then checking the same row is pending again. The result publisher and listener are still pending. Next add repository operations for the result publisher. No checks were run by the assistant.
+
+### Active implementation step — receive the reserve command
+
+On 2026-12-18 the user requested skipping the resend test and focusing on the full Saga workflow with fewer intermediate details. Source confirms markPendingForReplay and its call are saved. Its test is deferred at the user's request. Use one business handoff per step. Add a local-profile transfer listener for transfer.funds.reserve.v1 that decodes the command and calls the existing ReserveFundsCommandService.handle. In the local run, the user follows an existing queued Saga ID and checks its stored outcome in transfer_db. For a successful reservation expect funds.reserved.v1. The next handoff sends that outcome back to deposit-service. Listener implementation and runtime results are pending. The assistant did not run services or tests.
+
+### Active implementation step — give deposit-service a results queue
+
+The user reported completing the receive step. Source confirms ReserveFundsListener is saved. Specific database output was not supplied. Add one Declarables bean to the existing deposit SagaRabbitTopologyConfig, using the existing durable direct banking.events exchange, a durable quorum queue deposit.funds.results, and the funds.reserved.v1 and funds.reserve.rejected.v1 routing keys. Restart deposit-service and verify the queue/bindings. Publishing saved rows from funds_command_result comes next so the same Saga's reply can reach this queue. The assistant did not start the application, publish or run tests.
+
+### Active implementation step — publish the saved funds reply
+
+The user requested a simpler publisher. Source shows the result queries are saved and the publisher still has the original transfer loop. Replace the previously suggested callback with two scheduled loops that directly mark their own rows after a shared sendAndConfirm succeeds. A failed send, missing acknowledgement or returned message leaves the row pending. The user applies the rewrite and checks the deposit queue in the local run. The assistant did not run the application or verify publication.
+
+The user reported completing the results queue step. Source shows deposit declares the expected exchange, queue and bindings. The current step adds findPendingFundsResults and markFundsResultPublished to transfer's existing OutboxRepository. The publisher reuses the same confirmed publishing loop, with separate scheduled reads and publication updates for the transfer events and funds results. The result command_id supplies its stable message ID. Restart transfer with local active and observe the result in deposit.funds.results. Deposit consumption and Saga progression are the next handoff. Publication remains unverified by the assistant.
+
+### Active implementation step — consume the reserve reply
+
+The user reported completing the publisher rewrite. Source confirms the two direct loops, with no queue output supplied. The current step adds a local-profile deposit listener for deposit.funds.results. It maps a reserve success to CREATING_DEPOSIT and a definitive reserve rejection to FAILED with its reason. A single guarded repository update requires RESERVING_FUNDS and the matching original reserve Outbox row by command ID, Saga ID and event type. The user observes the same Saga through the status endpoint. The next step creates the pending contract. Runtime verification remains pending.
+
+### Active implementation step — create the deposit contract table
+
+The user reported completing reserve result handling. Source confirms the listener and guarded update. The current step adds deposit V3 with one contract per Saga via a local foreign key and primary key. Persist initiator_sub, amount, currency, term_months, PENDING/ACTIVE/CANCELLED, created_at and nullable activated_at. The user applies V3 and verifies its Flyway entry. The next transaction creates a PENDING contract, advances to CAPTURING_FUNDS and enqueues CaptureFunds together. Activation time is set after confirmed capture. Migration remains unverified by the assistant.
+
+### Active implementation step — prepare capture
+
+The user reported completing deposit V3. Source confirms the migration schema and uppercase filename. The current step adds DepositSagaService.prepareCapture and repository operations. A conditional CREATING_DEPOSIT to CAPTURING_FUNDS update claims the Saga, then the service reads the Saga and writes a PENDING contract and funds.capture.v1 Outbox command in the same transaction. The command carries commandId, sagaId, accountId, initiatorSub and eventType. The user compiles. The capture route and the trigger for Sagas waiting in CREATING_DEPOSIT come next. No migration, build or runtime checks were run by the assistant.
+
+### Active implementation step — queue the capture command
+
+The user reported completing prepareCapture. Source confirms the transaction and three writes. The current step binds funds.capture.v1 on banking.commands to durable quorum queue transfer.funds.capture.v1. Add a local scheduled worker that reads up to 20 CREATING_DEPOSIT Saga IDs and calls prepareCapture individually, including any Saga already waiting after restart. The user observes the same Saga as CAPTURING_FUNDS, a PENDING contract and a Ready capture command. The next handoff enables transfer consumption and persists the capture result. No services or tests were run by the assistant.
+
+### Active implementation step — capture the funds
+
+The user reported completing capture command routing and scheduling. Source confirms the route and worker. Add deposit.funds.capture.results on banking.events for funds.captured.v1 so the reply waits for the activation listener and stays separate from the reserve listener. Add a local CaptureFundsListener in transfer-service. Its transaction looks up the command result, requeues a matching saved result on replay, and otherwise calls the existing captureFunds and inserts funds.captured.v1. The existing result publisher sends the stored reply. Start deposit first to declare the binding and transfer second to consume. The expected observations are a CAPTURED reservation and a Ready capture reply. Next consume that reply to activate the contract and complete the Saga. Runtime checks are pending.
+
+### Active implementation step — activate the deposit
+
+The user reported completing capture handling. Source confirms the transfer capture listener and deposit reply route. The current step adds a local CaptureFundsResultListener and DepositSagaService.completeAfterCapture. Match funds.captured.v1 to the original funds.capture.v1 Outbox command for a Saga in CAPTURING_FUNDS. The guarded completion update and the PENDING to ACTIVE contract update with activated_at share one database transaction. If activation does not update a contract, throw so the Saga update rolls back and the message can be retried. There is no separate commit for ACTIVATING_DEPOSIT in this path. The user observes the same Saga as COMPLETED with its contract ACTIVE. This verifies only the successful flow after feedback; compensation and remaining recovery checks follow.
+
+### Active implementation step — prepare compensation
+
+After the activation instructions the user asked to continue. Source confirms activation wiring, and no runtime output was provided. For a new Saga with a hold and a definitive business rejection before capture is queued, add deposit's prepareRelease transaction. A guarded CREATING_DEPOSIT to RELEASING_FUNDS update records the reason and competes with prepareCapture. Cancel a PENDING contract if present and save funds.release.v1 in the same transaction. Capture and release use the same command payload structure and a distinct command ID per command. FAILED waits for release confirmation. Compile first, then connect the release route, consumer and reply before exercising the rejection branch on a new Saga. No public cancellation API is part of this step.
+
+### Active implementation step — connect the release command
+
+The user reported completing prepareRelease. Source confirms the guarded transaction and release Outbox write. The current step adds transfer.funds.release.v1 for funds.release.v1 on banking.commands and deposit.funds.release.results for funds.released.v1 on banking.events. Reuse the transactional capture listener as CaptureAndReleaseFundsListener with both queues, selecting the existing captureFunds or releaseFunds based on event type. Replay and result persistence stay in the same transaction, and the existing publisher forwards funds.released.v1. Restart deposit before transfer to declare the queues. Next wire deposit's confirmed release to FAILED, then trigger a controlled new compensation run. Runtime checks are pending.
+
+### Active implementation step — confirm compensation
+
+Source confirms the release queue routes and transactional capture/release listener are saved. The user now adds a guarded deposit update and handles funds.released.v1. Only RELEASING_FUNDS with the matching original release command and a cancelled or absent contract can transition to FAILED. The original failure reason is preserved. Reuse the capture reply listener with a separate release queue method and the common reply shape. Next run a new deposit through a deliberate pre-capture decline to observe RELEASED and FAILED. The assistant did not run services or tests.
+
+### Active implementation step — run the compensation path
+
+The user reported completing the release reply step. Source confirms the listener and guarded FAILED update. In the local debugger pause only the worker thread just before prepareCapture for the new idempotency key deposit-release-demo-001. Post a fresh 20 CNY deposit, call the existing prepareRelease from the breakpoint to simulate a definitive pre-capture decline, observe RELEASING_FUNDS, then resume. Verify RELEASED in transfer_db and FAILED with the original reason in deposit_db for the same Saga. The expected runtime result is pending. No code changes or new endpoint are needed to trigger the demonstration.
+
+### Active implementation step — retry published commands awaiting a result
+
+Source inspection confirms that the local DepositSagaWorker runs every ten seconds and requeues commands published at least 30 seconds earlier if their Saga is still waiting at the corresponding reserve, capture or release stage. The existing publisher resends the same Outbox row with the same command ID and payload. The user reported that the local reserve retry scenario worked. Capture and release timeout scenarios have no separate run results. The assistant did not run services or tests.
 
 ### Active implementation step: save a reserve command
 

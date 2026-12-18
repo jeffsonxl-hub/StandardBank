@@ -3,6 +3,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -92,5 +93,113 @@ public class DepositSagaRepository {
             """;
 
         jdbcTemplate.update(sql, commandId);
+    }
+
+
+    public void applyReserveResult(
+            UUID sagaId, UUID commandId, String status, String failureReason
+    ) {
+        jdbcTemplate.update("""
+            UPDATE deposit_saga AS s
+            SET status = ?, failure_reason = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE s.id = ?
+              AND s.status = 'RESERVING_FUNDS'
+              AND EXISTS (
+                  SELECT 1 FROM outbox_event o
+                  WHERE o.id = ?
+                    AND o.saga_id = s.id
+                    AND o.event_type = 'funds.reserve.v1'
+              )
+            """, status, failureReason, sagaId, commandId);
+    }
+
+
+    public boolean moveToCapturingFunds(UUID sagaId) {
+        return jdbcTemplate.update("""
+            UPDATE deposit_saga
+            SET status = 'CAPTURING_FUNDS', updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND status = 'CREATING_DEPOSIT'
+            """, sagaId) == 1;
+    }
+
+    public void insertPendingContract(DepositSaga saga) {
+        jdbcTemplate.update("""
+            INSERT INTO deposit_contract (
+                saga_id, initiator_sub, amount, currency, term_months, status
+            )
+            VALUES (?, ?, ?, ?, ?, 'PENDING')
+            """, saga.id(), saga.initiatorSub(), saga.amount(),
+                saga.currency(), saga.termMonths());
+    }
+
+
+    public List<UUID> findCreatingDepositIds() {
+        return jdbcTemplate.query("""
+            SELECT id FROM deposit_saga
+            WHERE status = 'CREATING_DEPOSIT'
+            ORDER BY updated_at, id
+            LIMIT 20
+            """, (rs, rowNum) -> rs.getObject("id", UUID.class));
+    }
+
+
+    public boolean markCompletedAfterCapture(UUID sagaId, UUID commandId) {
+        return jdbcTemplate.update("""
+            UPDATE deposit_saga AS s
+            SET status = 'COMPLETED', updated_at = CURRENT_TIMESTAMP
+            WHERE s.id = ?
+              AND s.status = 'CAPTURING_FUNDS'
+              AND EXISTS (
+                  SELECT 1 FROM outbox_event o
+                  WHERE o.id = ?
+                    AND o.saga_id = s.id
+                    AND o.event_type = 'funds.capture.v1'
+              )
+            """, sagaId, commandId) == 1;
+    }
+
+    public boolean activatePendingContract(UUID sagaId) {
+        return jdbcTemplate.update("""
+            UPDATE deposit_contract
+            SET status = 'ACTIVE', activated_at = CURRENT_TIMESTAMP
+            WHERE saga_id = ? AND status = 'PENDING'
+            """, sagaId) == 1;
+    }
+
+
+    public boolean moveToReleasingFunds(UUID sagaId, String reason) {
+        return jdbcTemplate.update("""
+            UPDATE deposit_saga
+            SET status = 'RELEASING_FUNDS', failure_reason = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND status = 'CREATING_DEPOSIT'
+            """, reason, sagaId) == 1;
+    }
+
+    public void cancelPendingContract(UUID sagaId) {
+        jdbcTemplate.update("""
+            UPDATE deposit_contract
+            SET status = 'CANCELLED'
+            WHERE saga_id = ? AND status = 'PENDING'
+            """, sagaId);
+    }
+
+    public void markFailedAfterRelease(UUID sagaId, UUID commandId) {
+        jdbcTemplate.update("""
+            UPDATE deposit_saga AS s
+            SET status = 'FAILED', updated_at = CURRENT_TIMESTAMP
+            WHERE s.id = ?
+              AND s.status = 'RELEASING_FUNDS'
+              AND EXISTS (
+                  SELECT 1 FROM outbox_event o
+                  WHERE o.id = ?
+                    AND o.saga_id = s.id
+                    AND o.event_type = 'funds.release.v1'
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM deposit_contract c
+                  WHERE c.saga_id = s.id AND c.status <> 'CANCELLED'
+              )
+            """, sagaId, commandId);
     }
 }

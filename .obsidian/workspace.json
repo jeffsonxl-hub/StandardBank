@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Saga/Saga.md",
+                "file": "study_project/IntegratedExercise/docs/saga-design-summary.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Saga"
+              "title": "saga-design-summary"
             }
           }
         ]
@@ -83,7 +83,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 455.5
+    "width": 237.5
   },
   "right": {
     "id": "1039a46fab3f77b0",
@@ -190,20 +190,28 @@
   },
   "active": "14cfb105ef6b8d7b",
   "lastOpenFiles": [
-    "study_project/IntegratedExercise/services/deposit-service/src/main/java/com/example/banking/deposit/saga/DepositSagaRepository.java",
-    "study_project/IntegratedExercise/services/deposit-service/src/main/java/com/example/banking/deposit/saga/DepositSaga.java",
-    "study_project/IntegratedExercise/services/deposit-service/src/main/java/com/example/banking/deposit/saga",
-    "study_project/IntegratedExercise/services/transfer-service/target/test-classes/com/example/banking/transfer/transfer/TransferServiceIntegrationTest.class",
-    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/reservation/FundsReservationRepository.class",
-    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/reservation/FundsReservationService.class",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/reservation/FundsReservationService.java~",
-    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/transfer/TransferService.class",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/reservation/FundsReservationRepository.java~",
-    "study_project/IntegratedExercise/services/transfer-service/target/classes/com/example/banking/transfer/account/AccountRepository.class",
-    "study_project/IntegratedExercise/services/transfer-service/src/main/java/com/example/banking/transfer/reservation/FundsReservationRepository.java",
+    "Java Core/questions/018-search-insert-position.md",
+    "study_project/IntegratedExercise/docs/learning-plan.md",
+    "study_project/IntegratedExercise/docs/saga-design-summary.md",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/outbox/OutboxRepository.class",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/saga/DepositSagaWorker.class",
+    "study_project/IntegratedExercise/docs/archi.png",
     "study_project/IntegratedExercise/docs/saga-exercise.md",
-    "Saga/Untitled.md",
+    "Java Core/Java集合框架.md",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/saga/DepositSagaRepository.class",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/messaging/CaptureAndReleaseFundsResultListener.class",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/messaging/CaptureAndReleaseFundsResultListener$FundsReply.class",
+    "study_project/IntegratedExercise/services/deposit-service/src/main/java/com/example/banking/deposit/messaging/CaptureAndReleaseFundsResultListener.java",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/saga/DepositSagaService.class",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/messaging/ReserveFundsResultListener.class",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/messaging/ReserveFundsResultListener$ReserveReply.class",
+    "study_project/IntegratedExercise/services/deposit-service/target/classes/com/example/banking/deposit/messaging/SagaRabbitTopologyConfig.class",
+    "Java Core/questions/017-binary-search.md",
+    "Java Core/questions/016-best-time-buy-sell-stock.md",
+    "Java Core/questions/015-group-anagrams.md",
+    "Java Core/Collections 工具类.md",
     "Saga/Saga.md",
+    "Saga/Untitled.md",
     "study_project/IntegratedExercise/docs/practise recap/enable-https-on-kong.md",
     "Java Core/questions/006-reverse-string.md",
     "Java Core/questions/003-longest-substring.md",
@@ -220,21 +228,13 @@
     "Kubernetes/Kubernetes_Backend_Technical_Lead_Study_Guide.md",
     "Kubernetes/K8S.md",
     "Pasted image 20261211231544.png",
-    "Kubernetes/Helm_Study_Notes.md",
     "Pasted image 20261211231458.png",
-    "study_project/IntegratedExercise/infra/k8s/Kong-deployment-in-K8S.md",
-    "Spring Security/mTLS and DPoP.md",
-    "Kubernetes/Kubernetes_Study_Guide.md",
-    "RabbitMQ/RabbitMQ_Visual_Notes.md",
-    "Kong/Kong在IntegratedExercise中的作用与运行机制.md",
     "RabbitMQ/images/fig_08.png",
     "RabbitMQ/images/fig_06.png",
     "RabbitMQ/images/fig_05.png",
     "RabbitMQ/images/fig_01.png",
-    "study_project/IntegratedExercise/docs/practise recap/stage_02_transfer_function_review.md",
     "RabbitMQ/images/fig_26.png",
     "RabbitMQ/images/fig_25.png",
-    "RabbitMQ/images/fig_24.png",
-    "RabbitMQ/images/fig_23.png"
+    "RabbitMQ/images/fig_24.png"
   ]
 }

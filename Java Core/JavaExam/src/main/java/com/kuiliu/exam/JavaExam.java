@@ -164,4 +164,94 @@ public class JavaExam {
         }
         return nums.length != set.size();
     }
+
+    public static int[] intersection(int[] nums1, int[] nums2) {
+        List<Integer> rt = new ArrayList<>();
+        Set<Integer> set_1 = new HashSet<>();
+        for  (int num : nums1) {
+            set_1.add(num);
+        }
+        Set<Integer> set_2 = new HashSet<>();
+        for  (int num : nums2) {
+            set_2.add(num);
+        }
+        for (int num : set_1) {
+            if (set_2.contains(num)) {
+                rt.add(num);
+            }
+        }
+        return rt.stream().mapToInt(x -> x).toArray();
+    }
+
+
+    public static List<List<String>> groupAnagrams(String[] strs) {
+        Map <String, List<String>> map = new HashMap<>();
+        for (String s  : strs) {
+            char[] chars = s.toCharArray();
+            Arrays.sort(chars);
+            String key = chars.toString();
+            if (!map.containsKey(key)) {
+                map.put(key, new ArrayList<>());
+            }
+            List<String> list = map.get(key);
+            list.add(s);
+        }
+        return new ArrayList<>(map.values());
+    }
+
+    public static int maxProfit(int[] prices) {
+        int rt = 0;
+        for (int i = 0; i < prices.length; i++) {
+            for (int j = i + 1; j < prices.length; j++) {
+                int profile = prices[j] - prices[i];
+                rt = Math.max(profile, rt);
+            }
+        }
+        return rt;
+    }
+
+    public static int maxProfit2(int[] prices) {
+        int minPrice = prices[0];
+        int maxProfit = 0;
+
+        for (int i = 1; i < prices.length; i++) {
+            //每次只要保证减去的是前面最小的值就对了
+            int profit = prices[i] - minPrice;
+            maxProfit = Math.max(maxProfit, profit);
+            minPrice = Math.min(minPrice, prices[i]);
+        }
+
+        return maxProfit;
+    }
+
+    public static int search(int[] nums, int target) {
+        int left = 0, right = nums.length - 1;
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] == target) return mid;
+            if (nums[mid] < target) {
+                left = mid + 1;
+            } else if (nums[mid] > target) {
+                right = mid - 1;
+            }
+        }
+        return -1;
+    }
+
+    public static int searchInsert(int[] nums, int target) {
+        int left = 0, right = nums.length - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (nums[mid] == target) return mid;
+
+            if (nums[mid] < target) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+
+        return left;
+    }
 }

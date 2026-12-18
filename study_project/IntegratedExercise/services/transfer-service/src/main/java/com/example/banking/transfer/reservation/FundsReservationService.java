@@ -29,7 +29,7 @@ public class FundsReservationService {
         this.reservationRepository = reservationRepository;
     }
 
-    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @Transactional(isolation = Isolation.READ_COMMITTED,noRollbackFor = ReserveFundsException.class)
     public FundsReservation reserveFunds(
             UUID sagaId,
             UUID accountId,
@@ -87,9 +87,7 @@ public class FundsReservationService {
                 account.balance().subtract(reservedAmount);
 
         if (availableBalance.compareTo(amount) < 0) {
-            throw new ResponseStatusException(
-                    HttpStatusCode.valueOf(422), "Insufficient available balance"
-            );
+            throw new ReserveFundsException("Insufficient available balance");
         }
 
         var reservation = new FundsReservation(

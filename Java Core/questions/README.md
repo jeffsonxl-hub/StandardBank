@@ -19,6 +19,8 @@ All generated exam-related files belong in this folder. Existing Java study note
 | [Move Zeroes — LeetCode 283](011-move-zeroes.md) | 非零数字依次前移，剩余位置补零 | O(n) 时间，O(1) 空间 |
 | [Remove Duplicates — LeetCode 26](012-remove-duplicates.md) | 保留首个数字，遇到新值才写入 | O(n) 时间，O(1) 空间 |
 | [Contains Duplicate — LeetCode 217](013-contains-duplicate.md) | 放入 HashSet 后比较数量 | 平均 O(n) 时间，O(n) 空间 |
+| [Intersection of Two Arrays — LeetCode 349](014-intersection-of-two-arrays.md) | 两个 Set 去重，再查找共同数字 | 平均 O(n + m) 时间，O(n + m) 空间 |
+| [Group Anagrams — LeetCode 49](015-group-anagrams.md) | 排序后的单词作 key，HashMap 分组 | 通常 O(n · k log k) 时间，O(nk + n) 空间 |
 
 ## Reusable problem-solving ideas
 
@@ -38,3 +40,11 @@ All generated exam-related files belong in this folder. Existing Java study note
 - **移动零：** 用一个下标记录写入位置，按顺序保留非零数字，再把剩余位置补零。
 - **有序数组去重：** 相同数字相邻；用真实首值初始化比较值，写入下标同时表示已保留数量。
 - **Set 判断重复：** 去重后数量减少就有重复；`Arrays.asList(int[])` 把整个基本类型数组当作一个元素，应使用循环逐个添加数字。
+- **数组交集：** 先用 Set 去重，再用 `contains` 查找共同元素；用 `mapToInt(...).toArray()` 将整数列表转为 `int[]`。
+- **异位词分组：** 排序字符生成统一 key；用 `new String(char[])` 取得字符内容，不能用数组的 `toString()`。
+
+- [Best Time to Buy and Sell Stock — LeetCode 121](016-best-time-buy-sell-stock.md)：双循环枚举买卖日期，O(n²) 时间、O(1) 空间；最大利润从 0 开始。
+
+- [Binary Search — LeetCode 704](017-binary-search.md)：有序数组每次排除一半，O(log n) 时间、O(1) 空间；只剩一个元素时也要检查。
+
+- [Search Insert Position — LeetCode 35](018-search-insert-position.md)：二分查找结束时返回 left，即插入位置。O(log n) 时间，O(1) 空间。

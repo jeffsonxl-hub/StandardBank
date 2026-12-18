@@ -67,4 +67,37 @@ public class DepositSagaService {
                         "Deposit request not found"
                 ));
     }
+
+    @Transactional
+    public void prepareCapture(UUID sagaId){
+        if (!depositSagaRepository.moveToCapturingFunds(sagaId)){
+            return;
+        }
+        var saga = depositSagaRepository.findById(sagaId).orElseThrow();
+        depositSagaRepository.insertPendingContract(saga);
+        outboxRepository.insertCaptureFunds(saga);
+    }
+
+
+    @Transactional
+    public void completeAfterCapture(UUID sagaId, UUID commandId) {
+        if (!depositSagaRepository.markCompletedAfterCapture(sagaId, commandId)) {
+            return;
+        }
+
+        if (!depositSagaRepository.activatePendingContract(sagaId)) {
+            throw new IllegalStateException("Pending contract missing for Saga " + sagaId);
+        }
+    }
+
+    @Transactional
+    public void prepareRelease(UUID sagaId, String reason) {
+        if (!depositSagaRepository.moveToReleasingFunds(sagaId, reason)) {
+            return;
+        }
+
+        var saga = depositSagaRepository.findById(sagaId).orElseThrow();
+        depositSagaRepository.cancelPendingContract(sagaId);
+        outboxRepository.insertReleaseFunds(saga);
+    }
 }

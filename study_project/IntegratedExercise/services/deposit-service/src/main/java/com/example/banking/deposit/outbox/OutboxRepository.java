@@ -80,4 +80,46 @@ public class OutboxRepository {
         jdbcTemplate.update(sql, commandId);
     }
 
+
+    public void insertCaptureFunds(DepositSaga saga) {
+        insertFundsCommand(saga,"funds.capture.v1");
+    }
+
+    public void insertReleaseFunds(DepositSaga saga) {
+        insertFundsCommand(saga,"funds.release.v1");
+    }
+
+    private void insertFundsCommand(DepositSaga saga, String eventType) {
+        UUID commandId = UUID.randomUUID();
+
+        jdbcTemplate.update("""
+            INSERT INTO outbox_event (id, saga_id, event_type, payload)
+            VALUES (?, ?, ?, jsonb_build_object(
+                'commandId', CAST(? AS text),
+                'sagaId', CAST(? AS text),
+                'accountId', CAST(? AS text),
+                'initiatorSub', CAST(? AS text),
+                'eventType',  CAST(? AS text)
+            ))
+            """, commandId, saga.id(), eventType, commandId.toString(),
+                saga.id().toString(), saga.sourceAccountId().toString(),
+                saga.initiatorSub(),eventType);
+    }
+
+
+    public int requeueTimedOutCommands(){
+        String sql = """
+            UPDATE outbox_event AS o 
+            SET published_at = NULL 
+            FROM deposit_saga as s
+            WHERE o.saga_id = s.id 
+            AND o.published_at <= CURRENT_TIMESTAMP - INTERVAL '30 seconds' 
+            AND (s.status, o.event_type) IN (
+                ('RESERVING_FUNDS', 'funds.reserve.v1'),
+                ('CAPTURING_FUNDS', 'funds.capture.v1'),
+                ('RELEASING_FUNDS', 'funds.release.v1')
+            )
+        """;
+        return jdbcTemplate.update(sql);
+    }
 }
